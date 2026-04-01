@@ -13,6 +13,8 @@ import {
   X,
   Hospital,
   ChevronRight,
+  Brain,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +25,10 @@ const navItems = [
   { href: "/doctors", label: "Doctors", icon: Stethoscope },
   { href: "/appointments", label: "Appointments", icon: Calendar },
   { href: "/medical-records", label: "Medical Records", icon: FileText },
+];
+
+const aiNavItems = [
+  { href: "/ai-assistant", label: "AI Assistant", icon: Brain, badge: "New" },
 ];
 
 export default function Layout({ children }: { children: ReactNode }) {
@@ -71,27 +77,58 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-0.5">
-          {navItems.map(({ href, label, icon: Icon }) => {
-            const active = location === href || location.startsWith(href + "/");
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                )}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <Icon className="w-4 h-4 flex-shrink-0" />
-                {label}
-                {active && <ChevronRight className="w-3 h-3 ml-auto opacity-60" />}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 px-3 py-4 overflow-y-auto">
+          <div className="space-y-0.5">
+            {navItems.map(({ href, label, icon: Icon }) => {
+              const active = location === href || location.startsWith(href + "/");
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group",
+                    active
+                      ? "bg-primary text-primary-foreground"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  )}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  {label}
+                  {active && <ChevronRight className="w-3 h-3 ml-auto opacity-60" />}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 pt-4 border-t border-sidebar-border">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground px-3 mb-2">AI Features</p>
+            {aiNavItems.map(({ href, label, icon: Icon, badge }) => {
+              const active = location === href || location.startsWith(href + "/");
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group",
+                    active
+                      ? "bg-gradient-to-r from-blue-600 to-violet-600 text-white"
+                      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                  )}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  {label}
+                  {badge && !active && (
+                    <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700">
+                      {badge}
+                    </span>
+                  )}
+                  {active && <Sparkles className="w-3 h-3 ml-auto opacity-80" />}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
         {/* User */}

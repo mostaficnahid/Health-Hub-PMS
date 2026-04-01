@@ -6,6 +6,7 @@ import doctorsRouter from "./doctors";
 import appointmentsRouter from "./appointments";
 import medicalRecordsRouter from "./medical_records";
 import dashboardRouter from "./dashboard";
+import aiRouter from "./ai";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(doctorsRouter);
 router.use(appointmentsRouter);
 router.use(medicalRecordsRouter);
 router.use(dashboardRouter);
+router.use(aiRouter);
 
 export default router;

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, patientsTable, doctorsTable, appointmentsTable, medicalRecordsTable, activityLogTable } from "@workspace/db";
-import { count, eq, gte, sql } from "drizzle-orm";
+import { count, eq, gte, sql, desc } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
 import { GetRecentActivityQueryParams, GetTopDoctorsQueryParams } from "@workspace/api-zod";
 
@@ -135,6 +135,52 @@ router.get("/dashboard/patients-by-gender", requireAuth, async (_req, res): Prom
     .groupBy(patientsTable.gender);
 
   res.json(rows.map(r => ({ gender: r.gender, count: Number(r.count) })));
+});
+
+router.get("/dashboard/patient-growth", requireAuth, async (_req, res): Promise<void> => {
+  const twelveMonthsAgo = new Date();
+  twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 11);
+  twelveMonthsAgo.setDate(1);
+  twelveMonthsAgo.setHours(0, 0, 0, 0);
+
+  const rows = await db
+    .select({
+      month: sql<string>`to_char(${patientsTable.createdAt}, 'Mon YYYY')`,
+      monthOrder: sql<string>`to_char(${patientsTable.createdAt}, 'YYYY-MM')`,
+      count: count(),
+    })
+    .from(patientsTable)
+    .where(gte(patientsTable.createdAt, twelveMonthsAgo))
+    .groupBy(
+      sql`to_char(${patientsTable.createdAt}, 'Mon YYYY')`,
+      sql`to_char(${patientsTable.createdAt}, 'YYYY-MM')`
+    )
+    .orderBy(sql`to_char(${patientsTable.createdAt}, 'YYYY-MM')`);
+
+  res.json(rows.map(r => ({ month: r.month, count: Number(r.count) })));
+});
+
+router.get("/dashboard/diagnosis-distribution", requireAuth, async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({
+      diagnosis: medicalRecordsTable.diagnosis,
+      count: count(),
+    })
+    .from(medicalRecordsTable)
+    .groupBy(medicalRecordsTable.diagnosis)
+    .orderBy(desc(count()))
+    .limit(10);
+
+  res.json(rows.map(r => ({ diagnosis: r.diagnosis || "Unspecified", count: Number(r.count) })));
+});
+
+router.get("/dashboard/appointment-types", requireAuth, async (_req, res): Promise<void> => {
+  const rows = await db
+    .select({ type: appointmentsTable.type, count: count() })
+    .from(appointmentsTable)
+    .groupBy(appointmentsTable.type);
+
+  res.json(rows.map(r => ({ type: r.type || "General", count: Number(r.count) })));
 });
 
 export default router;

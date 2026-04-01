@@ -11,8 +11,9 @@ Full-stack Patient Management System (PMS) built as a pnpm workspace monorepo us
 - **Doctors**: CRUD, card grid layout, specialization, license, experience, availability
 - **Appointments**: CRUD, status management (scheduled/confirmed/completed/cancelled/no_show), type filtering, patient+doctor linking
 - **Medical Records**: CRUD, diagnosis, symptoms, prescription, lab results, treatment plan
-- **Dashboard Analytics**: System stats, charts (appointments by month, by status, patients by gender), top doctors, recent activity log
-- **Modern UI**: Medical blue theme, responsive sidebar, ShadCN components, Recharts charts
+- **Dashboard Analytics**: System stats, 5 charts (appointments by month, by status, patient growth 12-month area chart, disease analytics horizontal bar, patients by gender), top doctors, recent activity log, AI assistant CTA card
+- **AI Medical Assistant** (`/ai-assistant`): 4-tab interface — AI Chat (GPT-5 streaming chat), Symptom Analysis (differential diagnosis with streaming), SOAP Notes Generator (auto-format raw notes), Smart Scheduling (AI-suggested appointment slots)
+- **Modern UI**: Medical blue theme, responsive sidebar (AI Features section with "New" badge), ShadCN components, Recharts charts, Framer Motion landing page
 
 ## Demo Credentials
 

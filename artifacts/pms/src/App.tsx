@@ -3,6 +3,7 @@ import { Route, Switch, Redirect } from "wouter";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import LandingPage from "@/pages/Landing";
+import AIAssistantPage from "@/pages/AIAssistant";
 import LoginPage from "@/pages/Login";
 import RegisterPage from "@/pages/Register";
 import DashboardPage from "@/pages/Dashboard";
@@ -62,6 +63,9 @@ function AppRoutes() {
       </Route>
       <Route path="/medical-records">
         {() => <ProtectedRoute component={MedicalRecordsPage} />}
+      </Route>
+      <Route path="/ai-assistant">
+        {() => <ProtectedRoute component={AIAssistantPage} />}
       </Route>
       <Route>
         {() => isAuthenticated ? <Redirect to="/dashboard" /> : <Redirect to="/" />}
