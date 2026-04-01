@@ -1,8 +1,32 @@
-# Workspace
+# MediCare PMS — Patient Management System
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+Full-stack Patient Management System (PMS) built as a pnpm workspace monorepo using TypeScript.
+
+## Application Features
+
+- **Authentication**: JWT access + refresh tokens, bcrypt password hashing, 3 roles: `admin`, `doctor`, `receptionist`
+- **Patients**: CRUD, search/filter by gender, pagination, emergency contact, allergies tracking
+- **Doctors**: CRUD, card grid layout, specialization, license, experience, availability
+- **Appointments**: CRUD, status management (scheduled/confirmed/completed/cancelled/no_show), type filtering, patient+doctor linking
+- **Medical Records**: CRUD, diagnosis, symptoms, prescription, lab results, treatment plan
+- **Dashboard Analytics**: System stats, charts (appointments by month, by status, patients by gender), top doctors, recent activity log
+- **Modern UI**: Medical blue theme, responsive sidebar, ShadCN components, Recharts charts
+
+## Demo Credentials
+
+- **Admin**: admin@medicare.com / admin123
+- **Doctor**: dr.smith@medicare.com / doctor123
+- **Receptionist**: reception@medicare.com / recept123
+
+## Seeded Data
+
+- 4 patients (John Williams, Maria Garcia, Robert Chen, Sophie Anderson)
+- 3 doctors (Dr. Sarah Smith – Cardiology, Dr. Michael Johnson – Internal Medicine, Dr. Emily Chen – Pediatrics)
+- 6 appointments (various statuses)
+- 4 medical records
+- Activity log entries
 
 ## Stack
 
