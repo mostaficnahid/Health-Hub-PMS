@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, Switch, Redirect } from "wouter";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { Toaster } from "@/components/ui/sonner";
 import LandingPage from "@/pages/Landing";
 import AIAssistantPage from "@/pages/AIAssistant";
 import LoginPage from "@/pages/Login";
@@ -79,6 +80,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <AppRoutes />
+        <Toaster position="top-right" richColors closeButton />
       </AuthProvider>
     </QueryClientProvider>
   );

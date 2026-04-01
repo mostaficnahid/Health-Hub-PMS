@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import Layout from "@/components/Layout";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import {
   useListPatients,
   useCreatePatient,
@@ -8,15 +9,16 @@ import {
   getListPatientsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Eye } from "lucide-react";
+import { Plus, Search, ChevronLeft, ChevronRight, Trash2, Eye, Users } from "lucide-react";
 import { formatDate, getAge } from "@/lib/utils";
 
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
@@ -29,6 +31,9 @@ export default function PatientsPage() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
+
+  const deleteMutation = useDeletePatient();
 
   const params = {
     search: debouncedSearch || undefined,
@@ -40,7 +45,6 @@ export default function PatientsPage() {
   const { data, isLoading } = useListPatients(params, {
     query: { queryKey: getListPatientsQueryKey(params) },
   });
-  const deleteMutation = useDeletePatient();
 
   function handleSearch(val: string) {
     setSearch(val);
@@ -51,12 +55,17 @@ export default function PatientsPage() {
     }, 300);
   }
 
-  function handleDelete(id: number, e: React.MouseEvent) {
-    e.stopPropagation();
-    if (!confirm("Delete this patient? This will also remove all related records.")) return;
-    deleteMutation.mutate({ id }, {
+  function handleDelete() {
+    if (!deleteTarget) return;
+    deleteMutation.mutate({ id: deleteTarget }, {
       onSuccess() {
         qc.invalidateQueries({ queryKey: getListPatientsQueryKey() });
+        toast.success("Patient deleted successfully");
+        setDeleteTarget(null);
+      },
+      onError() {
+        toast.error("Failed to delete patient");
+        setDeleteTarget(null);
       },
     });
   }
@@ -91,6 +100,7 @@ export default function PatientsPage() {
               <PatientForm onSuccess={() => {
                 setOpen(false);
                 qc.invalidateQueries({ queryKey: getListPatientsQueryKey() });
+                toast.success("Patient registered successfully");
               }} />
             </DialogContent>
           </Dialog>
@@ -101,7 +111,7 @@ export default function PatientsPage() {
           <div className="relative flex-1 min-w-[200px]">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search patients..."
+              placeholder="Search by name, email, phone..."
               value={search}
               onChange={e => handleSearch(e.target.value)}
               className="pl-9"
@@ -151,8 +161,12 @@ export default function PatientsPage() {
                     ))
                   ) : data?.data.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-12 text-center text-muted-foreground">
-                        No patients found
+                      <td colSpan={7} className="px-4 py-16 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <Users className="w-8 h-8 text-muted-foreground/40" />
+                          <p className="text-muted-foreground font-medium">No patients found</p>
+                          {search && <p className="text-xs text-muted-foreground">Try adjusting your search filters</p>}
+                        </div>
                       </td>
                     </tr>
                   ) : data?.data.map(patient => (
@@ -192,6 +206,7 @@ export default function PatientsPage() {
                             size="icon"
                             className="h-7 w-7"
                             onClick={e => { e.stopPropagation(); setLocation(`/patients/${patient.id}`); }}
+                            title="View patient"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </Button>
@@ -199,7 +214,8 @@ export default function PatientsPage() {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 text-destructive hover:text-destructive hover:bg-destructive/10"
-                            onClick={e => handleDelete(patient.id, e)}
+                            onClick={e => { e.stopPropagation(); setDeleteTarget(patient.id); }}
+                            title="Delete patient"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </Button>
@@ -221,6 +237,7 @@ export default function PatientsPage() {
                   <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setPage(p => p - 1)} disabled={page === 1}>
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </Button>
+                  <span className="flex items-center px-2 text-xs text-muted-foreground">{page} / {data.totalPages}</span>
                   <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setPage(p => p + 1)} disabled={page === data.totalPages}>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </Button>
@@ -230,6 +247,15 @@ export default function PatientsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onOpenChange={open => { if (!open) setDeleteTarget(null); }}
+        title="Delete Patient"
+        description="This will permanently delete the patient and all their associated appointments and medical records. This action cannot be undone."
+        confirmLabel="Delete Patient"
+        onConfirm={handleDelete}
+      />
     </Layout>
   );
 }
@@ -257,7 +283,10 @@ function PatientForm({ onSuccess }: { onSuccess: () => void }) {
         allergies: form.allergies || undefined,
         notes: form.notes || undefined,
       },
-    }, { onSuccess });
+    }, {
+      onSuccess,
+      onError: () => toast.error("Failed to register patient"),
+    });
   }
 
   return (
@@ -265,20 +294,20 @@ function PatientForm({ onSuccess }: { onSuccess: () => void }) {
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label>First Name *</Label>
-          <Input value={form.firstName} onChange={e => set("firstName", e.target.value)} required />
+          <Input value={form.firstName} onChange={e => set("firstName", e.target.value)} required placeholder="John" />
         </div>
         <div className="space-y-1.5">
           <Label>Last Name *</Label>
-          <Input value={form.lastName} onChange={e => set("lastName", e.target.value)} required />
+          <Input value={form.lastName} onChange={e => set("lastName", e.target.value)} required placeholder="Doe" />
         </div>
       </div>
       <div className="space-y-1.5">
         <Label>Email</Label>
-        <Input type="email" value={form.email} onChange={e => set("email", e.target.value)} />
+        <Input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="john@example.com" />
       </div>
       <div className="space-y-1.5">
         <Label>Phone *</Label>
-        <Input value={form.phone} onChange={e => set("phone", e.target.value)} required />
+        <Input value={form.phone} onChange={e => set("phone", e.target.value)} required placeholder="+1 (555) 000-0000" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
@@ -308,24 +337,28 @@ function PatientForm({ onSuccess }: { onSuccess: () => void }) {
       </div>
       <div className="space-y-1.5">
         <Label>Address</Label>
-        <Input value={form.address} onChange={e => set("address", e.target.value)} />
+        <Input value={form.address} onChange={e => set("address", e.target.value)} placeholder="123 Main St, City, State" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label>Emergency Contact</Label>
-          <Input value={form.emergencyContact} onChange={e => set("emergencyContact", e.target.value)} />
+          <Input value={form.emergencyContact} onChange={e => set("emergencyContact", e.target.value)} placeholder="Jane Doe" />
         </div>
         <div className="space-y-1.5">
           <Label>Emergency Phone</Label>
-          <Input value={form.emergencyPhone} onChange={e => set("emergencyPhone", e.target.value)} />
+          <Input value={form.emergencyPhone} onChange={e => set("emergencyPhone", e.target.value)} placeholder="+1 (555) 000-0000" />
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label>Allergies</Label>
-        <Input value={form.allergies} onChange={e => set("allergies", e.target.value)} placeholder="e.g. Penicillin, Aspirin" />
+        <Label>Known Allergies</Label>
+        <Input value={form.allergies} onChange={e => set("allergies", e.target.value)} placeholder="e.g. Penicillin, Aspirin, Shellfish" />
+      </div>
+      <div className="space-y-1.5">
+        <Label>Notes</Label>
+        <Textarea value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Additional clinical notes..." rows={3} />
       </div>
       <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-        {createMutation.isPending ? "Saving..." : "Register Patient"}
+        {createMutation.isPending ? "Registering..." : "Register Patient"}
       </Button>
     </form>
   );
