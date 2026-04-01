@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Route, Switch, Redirect } from "wouter";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
+import LandingPage from "@/pages/Landing";
 import LoginPage from "@/pages/Login";
 import RegisterPage from "@/pages/Register";
 import DashboardPage from "@/pages/Dashboard";
@@ -35,6 +36,7 @@ function AppRoutes() {
 
   return (
     <Switch>
+      <Route path="/" component={LandingPage} />
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
       <Route path="/dashboard">
@@ -62,7 +64,7 @@ function AppRoutes() {
         {() => <ProtectedRoute component={MedicalRecordsPage} />}
       </Route>
       <Route>
-        {() => isAuthenticated ? <Redirect to="/dashboard" /> : <Redirect to="/login" />}
+        {() => isAuthenticated ? <Redirect to="/dashboard" /> : <Redirect to="/" />}
       </Route>
     </Switch>
   );
