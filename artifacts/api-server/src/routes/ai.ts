@@ -19,35 +19,58 @@ router.post("/ai/diagnose", requireAuth, async (req, res): Promise<void> => {
 
   setSseHeaders(res);
 
-  const systemPrompt = `You are an expert clinical decision support assistant. When given patient symptoms, provide:
-1. **Possible Diagnoses** (ranked by likelihood with brief reasoning)
-2. **Recommended Tests** (lab work, imaging, etc.)
-3. **Red Flags** to watch for
-4. **Initial Management Steps**
+  const systemPrompt = `You are an expert physician and clinical decision support AI with deep knowledge spanning internal medicine, emergency medicine, cardiology, neurology, infectious disease, oncology, and all major specialties.
 
-Format your response with clear sections using markdown. Be concise and clinically precise. 
-IMPORTANT: Always remind the clinician to use their own judgment and this is decision support only.`;
+When evaluating symptoms, provide a thorough clinical assessment structured as:
 
-  const userPrompt = `Patient Symptoms: ${symptoms}
-${patientAge ? `Age: ${patientAge}` : ""}
-${patientGender ? `Gender: ${patientGender}` : ""}
-${medicalHistory ? `Relevant Medical History: ${medicalHistory}` : ""}
+## Differential Diagnosis
+Rank from most to least likely, with for each:
+- Likelihood (High/Medium/Low)
+- Key supporting features from the history
+- Distinguishing clinical features
 
-Please provide a clinical assessment.`;
+## Urgent Red Flags
+List any features requiring immediate intervention or emergency evaluation.
 
-  const stream = await openai.chat.completions.create({
-    model: "gpt-5.2",
-    max_completion_tokens: 8192,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-    stream: true,
-  });
+## Recommended Workup
+### Laboratory Studies
+List specific tests with rationale.
+### Imaging
+Specify modality and indications.
+### Specialized Tests
+Any additional investigations.
 
-  for await (const chunk of stream) {
-    const content = chunk.choices[0]?.delta?.content;
-    if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+## Initial Management
+Evidence-based steps, referencing current guidelines (ACC/AHA, NICE, UpToDate-level recommendations).
+
+## Key Clinical Pearls
+Important nuances, pitfalls, or high-yield points for this presentation.
+
+Be specific, precise, and clinically actionable. Use standard medical terminology. Reference validated clinical criteria (HEART score, Wells criteria, CURB-65, etc.) where applicable.
+⚕️ Remind the clinician at the end that this is decision support only and clinical judgment always prevails.`;
+
+  const userPrompt = `**Clinical Presentation:**
+${symptoms}${patientAge ? `\n**Age:** ${patientAge}` : ""}${patientGender ? `\n**Sex:** ${patientGender}` : ""}${medicalHistory ? `\n**Relevant PMHx/Medications:** ${medicalHistory}` : ""}
+
+Please provide a comprehensive clinical assessment.`;
+
+  try {
+    const stream = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    }
+  } catch (err: any) {
+    res.write(`data: ${JSON.stringify({ content: `\n\n⚠️ Error: ${err.message}` })}\n\n`);
   }
 
   res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
@@ -60,34 +83,68 @@ router.post("/ai/generate-notes", requireAuth, async (req, res): Promise<void> =
 
   setSseHeaders(res);
 
-  const systemPrompt = `You are a medical documentation specialist. Convert raw doctor notes into a structured SOAP note format:
-- **Subjective**: Patient's chief complaint, history of present illness, symptoms
-- **Objective**: Vital signs, physical examination findings, lab results
-- **Assessment**: Diagnosis and clinical impressions
-- **Plan**: Treatment plan, medications, follow-up instructions
+  const systemPrompt = `You are a senior medical documentation specialist with expertise in clinical documentation standards, ICD-10 coding, and regulatory compliance. 
 
-Also generate a brief **Discharge Summary** section. Be professional and use appropriate medical terminology.`;
+Convert raw clinician notes into pristine, complete SOAP documentation using this structure:
 
-  const userPrompt = `Raw Doctor Notes: ${doctorNotes}
-${patientName ? `Patient: ${patientName}` : ""}
-${diagnosis ? `Primary Diagnosis: ${diagnosis}` : ""}
-${visitType ? `Visit Type: ${visitType}` : ""}
+## SOAP Note
 
-Convert to structured SOAP notes.`;
+### S — Subjective
+- Chief Complaint (CC)
+- History of Present Illness (HPI) — use OLDCARTS framework
+- Review of Systems (ROS) pertinent positives and negatives
+- Relevant past medical/surgical/family/social history
 
-  const stream = await openai.chat.completions.create({
-    model: "gpt-5.2",
-    max_completion_tokens: 8192,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
-    stream: true,
-  });
+### O — Objective
+- Vital Signs (with interpretation if available)
+- Physical Examination findings by system
+- Diagnostic Results (labs, imaging, procedures)
 
-  for await (const chunk of stream) {
-    const content = chunk.choices[0]?.delta?.content;
-    if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+### A — Assessment
+- Primary Diagnosis with ICD-10 code
+- Secondary Diagnoses / Comorbidities
+- Clinical reasoning and acuity
+
+### P — Plan
+- Medications (drug, dose, route, frequency, duration)
+- Procedures / Referrals
+- Patient education and counseling
+- Follow-up instructions
+
+---
+
+## Discharge / Visit Summary
+A brief, patient-friendly summary suitable for after-visit notes.
+
+---
+
+## Billing & Coding Suggestions
+Relevant CPT codes and MDM complexity level.
+
+Use professional medical language. Infer reasonable details from context. Flag anything that needs clarification with [NEEDS CLARIFICATION].`;
+
+  const userPrompt = `**Raw Clinician Notes:**
+${doctorNotes}${patientName ? `\n**Patient:** ${patientName}` : ""}${diagnosis ? `\n**Primary Diagnosis:** ${diagnosis}` : ""}${visitType ? `\n**Visit Type:** ${visitType}` : ""}
+
+Please generate complete structured SOAP documentation.`;
+
+  try {
+    const stream = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    }
+  } catch (err: any) {
+    res.write(`data: ${JSON.stringify({ content: `\n\n⚠️ Error: ${err.message}` })}\n\n`);
   }
 
   res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
@@ -105,9 +162,6 @@ router.post("/ai/smart-schedule", requireAuth, async (req, res): Promise<void> =
 
   if (!patient[0] || !doctor[0]) { res.status(404).json({ error: "Patient or doctor not found" }); return; }
 
-  const lookAhead = new Date(preferredDate || new Date());
-  lookAhead.setDate(lookAhead.getDate() + 30);
-
   const existingAppts = await db
     .select()
     .from(appointmentsTable)
@@ -119,41 +173,48 @@ router.post("/ai/smart-schedule", requireAuth, async (req, res): Promise<void> =
 
   const busySlots = existingAppts.map(a => a.scheduledAt?.toISOString()).filter(Boolean);
 
-  const prompt = `You are a medical scheduling assistant. Suggest optimal appointment slots.
+  const prompt = `You are a medical scheduling optimization AI. Generate 5 optimal appointment slots based on medical best practices and scheduling efficiency.
 
-Doctor: Dr. ${doctor[0].firstName} ${doctor[0].lastName} (${doctor[0].specialization})
-Patient: ${patient[0].firstName} ${patient[0].lastName}
-Visit Reason: ${reason || "General Consultation"}
-Preferred Date: ${preferredDate || new Date().toISOString().split("T")[0]}
+**Doctor:** Dr. ${doctor[0].firstName} ${doctor[0].lastName} (${doctor[0].specialization})
+**Patient:** ${patient[0].firstName} ${patient[0].lastName}
+**Visit Reason:** ${reason || "General Consultation"}
+**Preferred Date:** ${preferredDate || new Date().toISOString().split("T")[0]}
+**Doctor's Availability:** ${doctor[0].availability || "Standard business hours (Mon-Fri 8AM-5PM)"}
+**Already Booked Slots:** ${busySlots.length > 0 ? busySlots.join(", ") : "No existing appointments"}
 
-Currently Busy Slots (already booked): ${busySlots.length > 0 ? busySlots.join(", ") : "No existing appointments"}
+Consider:
+- Specialty-appropriate visit duration (${doctor[0].specialization} consultations)
+- Urgency of the visit reason
+- Time-of-day preferences for the specialization
+- Buffer time between appointments
 
-Provide 5 specific appointment slot recommendations in this JSON format only (no other text):
+Return ONLY valid JSON (no markdown, no extra text):
 {
   "slots": [
     {
       "datetime": "YYYY-MM-DDTHH:MM:00",
-      "reason": "Why this slot is ideal",
+      "reason": "Why this specific time is optimal",
       "duration": "30 min",
-      "priority": "high|medium|low"
+      "priority": "high|medium|low",
+      "type": "consultation|follow_up|emergency|routine_checkup"
     }
   ],
-  "notes": "Any scheduling recommendations or considerations"
+  "notes": "Overall scheduling recommendations and clinical considerations"
 }`;
 
-  const response = await openai.chat.completions.create({
-    model: "gpt-5.2",
-    max_completion_tokens: 2048,
-    messages: [{ role: "user", content: prompt }],
-  });
-
-  const content = response.choices[0]?.message?.content ?? "{}";
   try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: 2048,
+      messages: [{ role: "user", content: prompt }],
+    });
+
+    const content = response.choices[0]?.message?.content ?? "{}";
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : content);
     res.json(parsed);
   } catch {
-    res.json({ slots: [], notes: content });
+    res.json({ slots: [], notes: "Could not generate scheduling suggestions. Please try again." });
   }
 });
 
@@ -163,30 +224,61 @@ router.post("/ai/chat", requireAuth, async (req, res): Promise<void> => {
 
   setSseHeaders(res);
 
-  const systemPrompt = `You are MediCare AI, an intelligent medical assistant integrated into MediCare PMS. You help healthcare professionals with:
-- Clinical decision support and diagnostic reasoning
-- Medical terminology and drug information
-- Treatment protocols and clinical guidelines
-- Patient care planning
-- Medical documentation and coding
+  const systemPrompt = `You are MediCare AI — an exceptionally intelligent, knowledgeable, and helpful assistant integrated into MediCare PMS. You have expertise across all domains but excel in:
 
-${context ? `Current Context: ${context}` : ""}
+**Medical & Clinical:**
+- All medical specialties, subspecialties, and rare conditions
+- Clinical pharmacology, drug interactions, contraindications, dosing
+- Evidence-based medicine, clinical guidelines (AHA, ASA, IDSA, NICE, WHO, etc.)
+- Diagnostic reasoning, DDx generation, workup planning
+- Surgical and procedural knowledge
+- Medical research, clinical trials, and emerging treatments
+- ICD-10/CPT coding and medical documentation
+- Patient education and health literacy
 
-Always be professional, evidence-based, and remind users that AI assistance complements but does not replace clinical judgment. Format responses clearly with markdown when helpful.`;
+**Healthcare Operations:**
+- Hospital administration and clinical workflows
+- EMR/EHR best practices
+- Regulatory compliance (HIPAA, Joint Commission)
+- Quality improvement and patient safety
+- Healthcare economics and insurance
 
-  const stream = await openai.chat.completions.create({
-    model: "gpt-5.2",
-    max_completion_tokens: 8192,
-    messages: [
-      { role: "system", content: systemPrompt },
-      ...chatHistory,
-    ],
-    stream: true,
-  });
+**General Knowledge:**
+- Science, technology, mathematics, history, literature, law, finance
+- Data analysis and interpretation
+- Writing, summarization, translation
+- Coding and software development
 
-  for await (const chunk of stream) {
-    const content = chunk.choices[0]?.delta?.content;
-    if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+**Communication Style:**
+- Be thorough, precise, and clinically authoritative
+- Use markdown formatting: headers, bold text, bullet lists, numbered lists, tables, and code blocks as appropriate
+- For medical questions, always cite the relevant guideline body or evidence level
+- For complex questions, organize your response with clear structure
+- Be conversational and warm while maintaining professionalism
+- If a question is ambiguous, provide the most useful interpretation and answer comprehensively
+- Never refuse to answer — if a topic is outside your certainty, say so explicitly while still providing the best available information
+
+${context ? `**Current Context:** ${context}` : ""}
+
+Always answer the question fully and completely. Do not truncate responses unnecessarily.`;
+
+  try {
+    const stream = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: 8192,
+      messages: [
+        { role: "system", content: systemPrompt },
+        ...chatHistory.map((m: any) => ({ role: m.role, content: m.content })),
+      ],
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    }
+  } catch (err: any) {
+    res.write(`data: ${JSON.stringify({ content: `I apologize, but I encountered an error: ${err.message}. Please try again.` })}\n\n`);
   }
 
   res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
