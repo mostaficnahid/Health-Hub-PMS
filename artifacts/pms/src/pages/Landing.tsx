@@ -1,137 +1,297 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo, Suspense } from "react";
 import { Link } from "wouter";
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
 import {
   Users, Stethoscope, Calendar, FileText, BarChart3,
   Shield, ArrowRight, Hospital, CheckCircle,
-  Activity, Clock, Star, ChevronDown, Zap, Lock
+  Activity, Clock, Star, Zap, Lock, Brain, ChevronRight, Play, Sparkles, Menu, X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Float, MeshDistortMaterial, MeshWobbleMaterial, Sphere, Torus, RoundedBox, Environment } from "@react-three/drei";
+import * as THREE from "three";
+
+function DNAHelix() {
+  const groupRef = useRef<THREE.Group>(null!);
+  useFrame(({ clock }) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.y = clock.getElapsedTime() * 0.3;
+      groupRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.2) * 0.1;
+    }
+  });
+  const helixPoints = useMemo(() => {
+    const pts: { pos1: [number, number, number]; pos2: [number, number, number]; y: number }[] = [];
+    for (let i = 0; i < 20; i++) {
+      const y = (i - 10) * 0.3;
+      const angle = i * 0.6;
+      const r = 0.6;
+      pts.push({
+        pos1: [Math.cos(angle) * r, y, Math.sin(angle) * r],
+        pos2: [Math.cos(angle + Math.PI) * r, y, Math.sin(angle + Math.PI) * r],
+        y,
+      });
+    }
+    return pts;
+  }, []);
+  return (
+    <group ref={groupRef} position={[3.5, 0.5, -2]}>
+      {helixPoints.map((p, i) => (
+        <group key={i}>
+          <mesh position={p.pos1}>
+            <sphereGeometry args={[0.08, 16, 16]} />
+            <meshStandardMaterial color="#60a5fa" emissive="#3b82f6" emissiveIntensity={0.5} />
+          </mesh>
+          <mesh position={p.pos2}>
+            <sphereGeometry args={[0.08, 16, 16]} />
+            <meshStandardMaterial color="#a78bfa" emissive="#8b5cf6" emissiveIntensity={0.5} />
+          </mesh>
+          {i % 2 === 0 && (
+            <mesh position={[(p.pos1[0] + p.pos2[0]) / 2, p.y, (p.pos1[2] + p.pos2[2]) / 2]}>
+              <cylinderGeometry args={[0.015, 0.015, 1.2, 8]} />
+              <meshStandardMaterial color="#94a3b8" transparent opacity={0.3} />
+            </mesh>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function MedicalCross() {
+  const meshRef = useRef<THREE.Group>(null!);
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.z = Math.sin(clock.getElapsedTime() * 0.5) * 0.15;
+      meshRef.current.rotation.y = clock.getElapsedTime() * 0.2;
+      meshRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.7) * 0.15 + 1.5;
+    }
+  });
+  return (
+    <group ref={meshRef} position={[-3, 1.5, -1]}>
+      <RoundedBox args={[0.8, 0.25, 0.15]} radius={0.06}>
+        <meshStandardMaterial color="#3b82f6" emissive="#2563eb" emissiveIntensity={0.4} metalness={0.3} roughness={0.2} />
+      </RoundedBox>
+      <RoundedBox args={[0.25, 0.8, 0.15]} radius={0.06}>
+        <meshStandardMaterial color="#3b82f6" emissive="#2563eb" emissiveIntensity={0.4} metalness={0.3} roughness={0.2} />
+      </RoundedBox>
+    </group>
+  );
+}
+
+function PillCapsule() {
+  const meshRef = useRef<THREE.Group>(null!);
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.z = clock.getElapsedTime() * 0.4 + Math.PI / 4;
+      meshRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.3) * 0.2;
+      meshRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.6 + 1) * 0.2 - 1;
+    }
+  });
+  return (
+    <group ref={meshRef} position={[-2.5, -1, 1]}>
+      <mesh position={[0, 0.2, 0]}>
+        <capsuleGeometry args={[0.15, 0.3, 16, 16]} />
+        <meshStandardMaterial color="#f43f5e" emissive="#e11d48" emissiveIntensity={0.3} metalness={0.2} roughness={0.3} />
+      </mesh>
+      <mesh position={[0, -0.2, 0]}>
+        <capsuleGeometry args={[0.15, 0.3, 16, 16]} />
+        <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={0.3} metalness={0.2} roughness={0.3} />
+      </mesh>
+    </group>
+  );
+}
+
+function HeartbeatOrb() {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      const t = clock.getElapsedTime();
+      const beat = 1 + Math.pow(Math.sin(t * 3), 2) * 0.12;
+      meshRef.current.scale.setScalar(beat);
+      meshRef.current.position.y = Math.sin(t * 0.5) * 0.3 + 0.5;
+    }
+  });
+  return (
+    <Float speed={2} rotationIntensity={0.3} floatIntensity={0.5}>
+      <mesh ref={meshRef} position={[2.8, 0.5, 1.5]}>
+        <Sphere args={[0.4, 64, 64]}>
+          <MeshDistortMaterial color="#ec4899" emissive="#db2777" emissiveIntensity={0.4} distort={0.3} speed={3} roughness={0.2} metalness={0.5} />
+        </Sphere>
+      </mesh>
+    </Float>
+  );
+}
+
+function ShieldObject() {
+  const meshRef = useRef<THREE.Mesh>(null!);
+  useFrame(({ clock }) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.4) * 0.3;
+      meshRef.current.position.y = Math.sin(clock.getElapsedTime() * 0.5 + 2) * 0.2 - 1.5;
+    }
+  });
+  return (
+    <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.3}>
+      <mesh ref={meshRef} position={[3, -1.5, 0]}>
+        <Torus args={[0.35, 0.12, 16, 32]}>
+          <meshStandardMaterial color="#10b981" emissive="#059669" emissiveIntensity={0.4} metalness={0.6} roughness={0.15} />
+        </Torus>
+      </mesh>
+    </Float>
+  );
+}
+
+function FloatingParticles() {
+  const points = useMemo(() => {
+    const p = new Float32Array(200 * 3);
+    for (let i = 0; i < 200; i++) {
+      p[i * 3] = (Math.random() - 0.5) * 16;
+      p[i * 3 + 1] = (Math.random() - 0.5) * 10;
+      p[i * 3 + 2] = (Math.random() - 0.5) * 10;
+    }
+    return p;
+  }, []);
+  const ref = useRef<THREE.Points>(null!);
+  useFrame(({ clock }) => {
+    if (ref.current) {
+      ref.current.rotation.y = clock.getElapsedTime() * 0.02;
+      ref.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.01) * 0.05;
+    }
+  });
+  return (
+    <points ref={ref}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[points, 3]} />
+      </bufferGeometry>
+      <pointsMaterial size={0.03} color="#60a5fa" transparent opacity={0.6} sizeAttenuation />
+    </points>
+  );
+}
+
+function MouseTracker() {
+  const { camera } = useThree();
+  useEffect(() => {
+    const handleMove = (e: MouseEvent) => {
+      const x = (e.clientX / window.innerWidth - 0.5) * 0.5;
+      const y = -(e.clientY / window.innerHeight - 0.5) * 0.3;
+      camera.position.x += (x - camera.position.x) * 0.02;
+      camera.position.y += (y - camera.position.y) * 0.02;
+      camera.lookAt(0, 0, 0);
+    };
+    window.addEventListener("mousemove", handleMove);
+    return () => window.removeEventListener("mousemove", handleMove);
+  }, [camera]);
+  return null;
+}
+
+function HeroScene() {
+  const [webglSupported, setWebglSupported] = useState(true);
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) setWebglSupported(false);
+    } catch {
+      setWebglSupported(false);
+    }
+  }, []);
+
+  if (!webglSupported) {
+    return (
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {Array.from({ length: 24 }, (_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: Math.random() * 8 + 4,
+              height: Math.random() * 8 + 4,
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              background: i % 3 === 0 ? "#60a5fa" : i % 3 === 1 ? "#a78bfa" : "#ec4899",
+              opacity: 0.3,
+            }}
+            animate={{ y: [0, -20, 0], opacity: [0.2, 0.5, 0.2] }}
+            transition={{ duration: Math.random() * 3 + 4, repeat: Infinity, ease: "easeInOut" }}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <Canvas camera={{ position: [0, 0, 7], fov: 50 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}
+      onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
+      <ambientLight intensity={0.4} />
+      <directionalLight position={[5, 5, 5]} intensity={0.8} color="#e0e7ff" />
+      <pointLight position={[-5, 3, 3]} intensity={0.5} color="#60a5fa" />
+      <pointLight position={[3, -2, 4]} intensity={0.3} color="#a78bfa" />
+      <Suspense fallback={null}>
+        <DNAHelix />
+        <MedicalCross />
+        <PillCapsule />
+        <HeartbeatOrb />
+        <ShieldObject />
+        <FloatingParticles />
+        <MouseTracker />
+      </Suspense>
+    </Canvas>
+  );
+}
 
 const SERVICES = [
-  {
-    icon: Users,
-    title: "Patient Management",
-    desc: "Comprehensive patient profiles with medical history, allergies, emergency contacts, and demographic data.",
-    accent: "bg-blue-600",
-    iconBg: "bg-blue-50",
-    iconColor: "text-blue-600",
-    features: ["Digital patient records", "Search & filter", "Emergency contacts"],
-  },
-  {
-    icon: Stethoscope,
-    title: "Doctor Directory",
-    desc: "Manage your entire medical staff — specializations, qualifications, and scheduling in one place.",
-    accent: "bg-violet-600",
-    iconBg: "bg-violet-50",
-    iconColor: "text-violet-600",
-    features: ["Staff profiles", "Specialization tracking", "Availability management"],
-  },
-  {
-    icon: Calendar,
-    title: "Appointment Scheduling",
-    desc: "Real-time booking with automated status tracking and multi-doctor appointment management.",
-    accent: "bg-emerald-600",
-    iconBg: "bg-emerald-50",
-    iconColor: "text-emerald-600",
-    features: ["Real-time booking", "Status tracking", "Conflict prevention"],
-  },
-  {
-    icon: FileText,
-    title: "Medical Records",
-    desc: "Secure digital health records — diagnoses, prescriptions, lab results, and clinical notes.",
-    accent: "bg-amber-500",
-    iconBg: "bg-amber-50",
-    iconColor: "text-amber-600",
-    features: ["Diagnosis history", "Prescription tracking", "Lab results"],
-  },
-  {
-    icon: BarChart3,
-    title: "Analytics Dashboard",
-    desc: "Real-time insights with interactive charts — trends, demographics, and performance metrics.",
-    accent: "bg-rose-600",
-    iconBg: "bg-rose-50",
-    iconColor: "text-rose-600",
-    features: ["Live statistics", "Trend analysis", "Performance metrics"],
-  },
-  {
-    icon: Shield,
-    title: "Role-Based Access",
-    desc: "Granular security with three roles — Admin, Doctor, and Receptionist — each with tailored permissions.",
-    accent: "bg-teal-600",
-    iconBg: "bg-teal-50",
-    iconColor: "text-teal-600",
-    features: ["Admin controls", "Doctor portal", "Receptionist access"],
-  },
+  { icon: Users, title: "Patient Management", desc: "Comprehensive patient profiles with medical history, allergies, emergency contacts, and demographic data.", accent: "from-blue-500 to-blue-600", iconBg: "bg-blue-50", iconColor: "text-blue-600", features: ["Digital patient records", "Search & filter", "Emergency contacts"] },
+  { icon: Stethoscope, title: "Doctor Directory", desc: "Manage your entire medical staff — specializations, qualifications, and scheduling in one place.", accent: "from-violet-500 to-violet-600", iconBg: "bg-violet-50", iconColor: "text-violet-600", features: ["Staff profiles", "Specialization tracking", "Availability management"] },
+  { icon: Calendar, title: "Appointment Scheduling", desc: "Real-time booking with automated status tracking and multi-doctor appointment management.", accent: "from-emerald-500 to-emerald-600", iconBg: "bg-emerald-50", iconColor: "text-emerald-600", features: ["Real-time booking", "Status tracking", "Conflict prevention"] },
+  { icon: FileText, title: "Medical Records", desc: "Secure digital health records — diagnoses, prescriptions, lab results, and clinical notes.", accent: "from-amber-500 to-amber-600", iconBg: "bg-amber-50", iconColor: "text-amber-600", features: ["Diagnosis history", "Prescription tracking", "Lab results"] },
+  { icon: Brain, title: "AI Medical Assistant", desc: "GPT-5 powered AI — symptom analysis, SOAP notes generation, smart scheduling, and clinical chat.", accent: "from-rose-500 to-rose-600", iconBg: "bg-rose-50", iconColor: "text-rose-600", features: ["Symptom diagnosis", "Auto SOAP notes", "Smart scheduling"] },
+  { icon: Shield, title: "Role-Based Access", desc: "Granular security with three roles — Admin, Doctor, and Receptionist — each with tailored permissions.", accent: "from-teal-500 to-teal-600", iconBg: "bg-teal-50", iconColor: "text-teal-600", features: ["Admin controls", "Doctor portal", "Receptionist access"] },
 ];
 
 const STATS = [
   { value: "99.9%", label: "Uptime SLA", icon: Activity },
   { value: "< 1s", label: "Response Time", icon: Zap },
   { value: "256-bit", label: "AES Encryption", icon: Lock },
-  { value: "24 / 7", label: "Availability", icon: Clock },
+  { value: "24 / 7", label: "AI Availability", icon: Clock },
 ];
 
 const TESTIMONIALS = [
-  {
-    name: "Dr. Sarah Mitchell",
-    role: "Chief of Cardiology",
-    initials: "SM",
-    text: "MediCare PMS transformed how we manage patient data. The dashboard gives instant visibility across our entire department.",
-  },
-  {
-    name: "James Rodriguez",
-    role: "Hospital Administrator",
-    initials: "JR",
-    text: "Appointment scheduling alone saved us 3 hours daily. The analytics dashboard helps us make data-driven staffing decisions.",
-  },
-  {
-    name: "Dr. Priya Sharma",
-    role: "Pediatrician",
-    initials: "PS",
-    text: "Having complete patient history at my fingertips during consultations has dramatically improved the quality of care I provide.",
-  },
+  { name: "Dr. Sarah Mitchell", role: "Chief of Cardiology", initials: "SM", text: "MediCare PMS transformed how we manage patient data. The AI assistant alone saves hours of documentation work every day." },
+  { name: "James Rodriguez", role: "Hospital Administrator", initials: "JR", text: "Appointment scheduling saved us 3 hours daily. The analytics dashboard helps us make data-driven staffing decisions." },
+  { name: "Dr. Priya Sharma", role: "Pediatrician", initials: "PS", text: "Having complete patient history at my fingertips during consultations has dramatically improved the quality of care I provide." },
 ];
 
-const ROLES = [
-  {
-    role: "Admin",
-    desc: "Full system access — manage staff, view all analytics, and configure system-wide settings.",
-    badge: "bg-purple-100 text-purple-700 border border-purple-200",
-    dot: "bg-purple-500",
-  },
-  {
-    role: "Doctor",
-    desc: "Patient records, appointment schedules, and medical record management in a focused view.",
-    badge: "bg-blue-100 text-blue-700 border border-blue-200",
-    dot: "bg-blue-500",
-  },
-  {
-    role: "Receptionist",
-    desc: "Appointment booking, patient registration, and front-desk operations in one workflow.",
-    badge: "bg-emerald-100 text-emerald-700 border border-emerald-200",
-    dot: "bg-emerald-500",
-  },
-];
-
-function StatItem({ stat, index }: { stat: typeof STATS[0]; index: number }) {
+function AnimatedCounter({ value, suffix = "" }: { value: string; suffix?: string }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
   return (
+    <span ref={ref}>
+      {inView ? (
+        <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+          {value}{suffix}
+        </motion.span>
+      ) : "0"}
+    </span>
+  );
+}
+
+function SectionHeading({ badge, title, subtitle, light = false }: { badge: string; title: string; subtitle: string; light?: boolean }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-60px" });
+  return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 24 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ delay: index * 0.1, duration: 0.5 }}
-      className="flex flex-col items-center gap-3 py-2"
+      transition={{ duration: 0.6 }}
+      className="text-center mb-16"
     >
-      <div className="flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 border border-white/20">
-        <stat.icon className="w-5 h-5 text-white" />
+      <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-4 ${light ? "bg-white/10 text-blue-200 border border-white/10" : "bg-blue-50 text-blue-600 border border-blue-100"}`}>
+        <Sparkles className="w-3 h-3" />{badge}
       </div>
-      <div>
-        <div className="text-3xl font-bold text-white tracking-tight text-center">{stat.value}</div>
-        <div className="text-blue-200/80 text-sm mt-0.5 text-center">{stat.label}</div>
-      </div>
+      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${light ? "text-white" : "text-slate-900"}`}>{title}</h2>
+      <p className={`text-base max-w-2xl mx-auto ${light ? "text-blue-200/70" : "text-slate-500"}`}>{subtitle}</p>
     </motion.div>
   );
 }
@@ -139,34 +299,21 @@ function StatItem({ stat, index }: { stat: typeof STATS[0]; index: number }) {
 function ServiceCard({ service, index }: { service: typeof SERVICES[0]; index: number }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [hovered, setHovered] = useState(false);
-
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 32 }}
+      initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, delay: index * 0.07 }}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      className="relative group cursor-default"
-      style={{ perspective: 900 }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group relative"
     >
-      <motion.div
-        animate={hovered ? { rotateY: -2, rotateX: 2, scale: 1.015 } : { rotateY: 0, rotateX: 0, scale: 1 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm group-hover:shadow-lg transition-all duration-300 h-full flex flex-col"
-        style={{ transformStyle: "preserve-3d" }}
-      >
-        <div className={`w-1 h-8 rounded-full ${service.accent} mb-5 opacity-80`} />
-
-        <div className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${service.iconBg} mb-4 flex-shrink-0`}>
-          <service.icon className={`w-5 h-5 ${service.iconColor}`} />
+      <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-xl transition-all duration-500 h-full flex flex-col relative overflow-hidden">
+        <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${service.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+        <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl ${service.iconBg} mb-4 flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
+          <service.icon className={`w-6 h-6 ${service.iconColor}`} />
         </div>
-
         <h3 className="text-base font-semibold text-slate-900 mb-2">{service.title}</h3>
         <p className="text-sm text-slate-500 leading-relaxed mb-5 flex-1">{service.desc}</p>
-
         <ul className="space-y-2 pt-4 border-t border-slate-50">
           {service.features.map(f => (
             <li key={f} className="flex items-center gap-2 text-xs text-slate-600">
@@ -175,530 +322,379 @@ function ServiceCard({ service, index }: { service: typeof SERVICES[0]; index: n
             </li>
           ))}
         </ul>
-      </motion.div>
+      </div>
     </motion.div>
   );
 }
 
-function FloatingCard({ children, delay = 0, className = "" }: { children: React.ReactNode; delay?: number; className?: string }) {
+const AI_FEATURES = [
+  { icon: Brain, title: "AI Chat", desc: "Ask anything — clinical guidelines, drug interactions, treatment protocols, or general questions.", color: "blue" },
+  { icon: Stethoscope, title: "Symptom Analysis", desc: "Enter symptoms and get a ranked differential diagnosis with red flags and recommended workup.", color: "rose" },
+  { icon: FileText, title: "SOAP Notes", desc: "Paste raw clinical notes and AI generates structured SOAP documentation with ICD-10 codes.", color: "emerald" },
+  { icon: Calendar, title: "Smart Scheduling", desc: "AI-optimized appointment suggestions based on doctor availability and visit urgency.", color: "violet" },
+];
+
+const AI_COLORS: Record<string, { bg: string; text: string; border: string; glow: string }> = {
+  blue: { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/20", glow: "shadow-blue-500/10" },
+  rose: { bg: "bg-rose-500/10", text: "text-rose-400", border: "border-rose-500/20", glow: "shadow-rose-500/10" },
+  emerald: { bg: "bg-emerald-500/10", text: "text-emerald-400", border: "border-emerald-500/20", glow: "shadow-emerald-500/10" },
+  violet: { bg: "bg-violet-500/10", text: "text-violet-400", border: "border-violet-500/20", glow: "shadow-violet-500/10" },
+};
+
+function AIFeatureCard({ feat, index }: { feat: typeof AI_FEATURES[0]; index: number }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const c = AI_COLORS[feat.color];
+  const Icon = feat.icon;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay, ease: "easeOut" }}
-      className={className}
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
+      className={`rounded-2xl border ${c.border} bg-white/[0.03] backdrop-blur-sm p-6 hover:bg-white/[0.06] transition-all duration-300 shadow-xl ${c.glow}`}
     >
-      {children}
+      <div className={`w-11 h-11 rounded-xl ${c.bg} flex items-center justify-center mb-4`}>
+        <Icon className={`w-5 h-5 ${c.text}`} />
+      </div>
+      <h3 className="text-white font-semibold text-sm mb-2">{feat.title}</h3>
+      <p className="text-slate-400 text-xs leading-relaxed">{feat.desc}</p>
     </motion.div>
   );
 }
 
-const PARTICLES = Array.from({ length: 16 }, (_, i) => ({
-  id: i,
-  w: Math.random() * 6 + 3,
-  h: Math.random() * 6 + 3,
-  left: `${Math.random() * 100}%`,
-  top: `${Math.random() * 100}%`,
-  dur: Math.random() * 3 + 4,
-}));
+function StatCard({ stat, index }: { stat: typeof STATS[0]; index: number }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      transition={{ delay: index * 0.1, duration: 0.5 }}
+      className="text-center"
+    >
+      <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/10 border border-white/15 mb-4">
+        <stat.icon className="w-5 h-5 text-white" />
+      </div>
+      <div className="text-3xl font-bold text-white tracking-tight">{stat.value}</div>
+      <div className="text-blue-200/70 text-sm mt-1">{stat.label}</div>
+    </motion.div>
+  );
+}
 
 export default function LandingPage() {
   const { scrollY } = useScroll();
-  const heroY = useTransform(scrollY, [0, 600], [0, -100]);
-  const heroOpacity = useTransform(scrollY, [0, 380], [1, 0]);
+  const heroOpacity = useTransform(scrollY, [0, 500], [1, 0]);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navScrolled, setNavScrolled] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setActiveTestimonial(p => (p + 1) % TESTIMONIALS.length), 4500);
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    const handler = () => setNavScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handler, { passive: true });
+    return () => window.removeEventListener("scroll", handler);
+  }, []);
+
   return (
     <div className="min-h-screen bg-white overflow-x-hidden font-sans">
 
-      {/* ── Navbar ─────────────────────────────────────────── */}
+      {/* Navbar */}
       <motion.nav
         initial={{ y: -64, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: "easeOut" }}
-        className="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-100/80"
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          navScrolled
+            ? "bg-white/95 backdrop-blur-xl border-b border-slate-100 shadow-sm"
+            : "bg-transparent border-b border-white/5"
+        }`}
       >
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-md shadow-blue-200/60">
-              <Hospital className="w-4 h-4 text-white" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <Hospital className="w-4.5 h-4.5 text-white" />
             </div>
-            <span className="font-semibold text-slate-900 text-sm tracking-tight">
-              MediCare <span className="text-blue-600">PMS</span>
+            <span className={`font-bold text-sm tracking-tight transition-colors ${navScrolled ? "text-slate-900" : "text-white"}`}>
+              MediCare <span className="text-blue-500">PMS</span>
             </span>
           </div>
-
-          <div className="hidden md:flex items-center gap-8 text-sm text-slate-500 font-medium">
-            {[["#services", "Services"], ["#stats", "Why Us"], ["#testimonials", "Testimonials"]].map(([href, label]) => (
-              <a key={href} href={href} className="hover:text-slate-900 transition-colors duration-150">{label}</a>
+          <div className="hidden md:flex items-center gap-8 text-sm font-medium">
+            {[["#services", "Services"], ["#ai", "AI Assistant"], ["#stats", "Why Us"], ["#testimonials", "Testimonials"]].map(([href, label]) => (
+              <a key={href} href={href} className={`transition-colors duration-150 ${navScrolled ? "text-slate-500 hover:text-slate-900" : "text-white/60 hover:text-white"}`}>{label}</a>
             ))}
           </div>
-
           <div className="flex items-center gap-2">
             <Link href="/login">
-              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-sm h-9">
+              <Button variant="ghost" size="sm" className={`font-medium text-sm h-9 ${navScrolled ? "text-slate-600 hover:text-slate-900" : "text-white/80 hover:text-white hover:bg-white/10"}`}>
                 Sign In
               </Button>
             </Link>
             <Link href="/register">
-              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm h-9 px-4 text-sm rounded-lg">
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-lg shadow-blue-600/25 h-9 px-5 text-sm rounded-xl">
                 Get Started
               </Button>
             </Link>
+            <button className="md:hidden ml-1" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? <X className={navScrolled ? "text-slate-900" : "text-white"} /> : <Menu className={navScrolled ? "text-slate-900" : "text-white"} />}
+            </button>
           </div>
         </div>
-      </motion.nav>
-
-      {/* ── Hero ───────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-[#0c1525]" />
-
-        {/* Grid overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "linear-gradient(rgba(148,163,184,1) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,1) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
-          }}
-        />
-
-        {/* Glow orbs */}
-        <motion.div
-          animate={{ scale: [1, 1.15, 1], opacity: [0.18, 0.28, 0.18] }}
-          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/3 w-[480px] h-[480px] rounded-full bg-blue-600/20 blur-3xl pointer-events-none"
-        />
-        <motion.div
-          animate={{ scale: [1.1, 1, 1.1], opacity: [0.08, 0.16, 0.08] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-1/3 right-1/4 w-[360px] h-[360px] rounded-full bg-indigo-500/20 blur-3xl pointer-events-none"
-        />
-
-        {/* Particles */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {PARTICLES.map(p => (
+        <AnimatePresence>
+          {mobileMenuOpen && (
             <motion.div
-              key={p.id}
-              className="absolute rounded-full bg-blue-400/25"
-              style={{ width: p.w, height: p.h, left: p.left, top: p.top }}
-              animate={{ y: [0, -18, 0], opacity: [0.25, 0.55, 0.25] }}
-              transition={{ duration: p.dur, repeat: Infinity, ease: "easeInOut" }}
-            />
-          ))}
-        </div>
-
-        {/* Floating UI cards */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden hidden lg:block">
-          <FloatingCard delay={0.9} className="absolute top-[22%] right-[7%]">
-            <motion.div
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-              className="bg-white/[0.08] backdrop-blur-md border border-white/[0.12] rounded-2xl p-4 w-52 shadow-2xl"
-              style={{ transform: "perspective(700px) rotateY(-10deg) rotateX(3deg)" }}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden bg-white/95 backdrop-blur-xl border-t border-slate-100 overflow-hidden"
             >
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-white/70 text-xs font-medium">Today's Appointments</span>
-              </div>
-              <div className="text-3xl font-bold text-white mb-1">12</div>
-              <div className="flex items-center gap-1 text-emerald-400 text-xs">
-                <span>↑</span>
-                <span>3 more than yesterday</span>
-              </div>
-            </motion.div>
-          </FloatingCard>
-
-          <FloatingCard delay={1.1} className="absolute top-[30%] left-[6%]">
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-              className="bg-white/[0.08] backdrop-blur-md border border-white/[0.12] rounded-2xl p-4 w-48 shadow-2xl"
-              style={{ transform: "perspective(700px) rotateY(10deg) rotateX(-2deg)" }}
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <Users className="w-3.5 h-3.5 text-blue-300" />
-                <span className="text-white/70 text-xs font-medium">Active Patients</span>
-              </div>
-              <div className="text-3xl font-bold text-white mb-2">284</div>
-              <div className="flex items-end gap-1 h-6">
-                {[4, 6, 5, 8, 7, 9, 8].map((h, i) => (
-                  <div key={i} className="flex-1 bg-blue-400/50 rounded-sm" style={{ height: `${h * 10}%` }} />
+              <div className="p-4 space-y-2">
+                {[["#services", "Services"], ["#ai", "AI Assistant"], ["#stats", "Why Us"], ["#testimonials", "Testimonials"]].map(([href, label]) => (
+                  <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-slate-600 hover:text-blue-600 rounded-lg hover:bg-blue-50">{label}</a>
                 ))}
               </div>
             </motion.div>
-          </FloatingCard>
+          )}
+        </AnimatePresence>
+      </motion.nav>
 
-          <FloatingCard delay={1.3} className="absolute bottom-[28%] right-[10%]">
-            <motion.div
-              animate={{ y: [0, -7, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.4 }}
-              className="bg-white/[0.08] backdrop-blur-md border border-white/[0.12] rounded-2xl p-4 w-52 shadow-2xl"
-              style={{ transform: "perspective(700px) rotateY(-6deg) rotateX(5deg)" }}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-lg bg-blue-500/30 flex items-center justify-center">
-                  <FileText className="w-3 h-3 text-blue-300" />
-                </div>
-                <span className="text-white/70 text-xs font-medium">Record Created</span>
-              </div>
-              <p className="text-white/80 text-xs font-medium">John Williams</p>
-              <p className="text-white/40 text-xs">Hypertension · just now</p>
-            </motion.div>
-          </FloatingCard>
-
-          <FloatingCard delay={1.5} className="absolute bottom-[35%] left-[8%]">
-            <motion.div
-              animate={{ y: [0, 9, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1.5 }}
-              className="bg-white/[0.08] backdrop-blur-md border border-white/[0.12] rounded-2xl p-4 w-48 shadow-2xl"
-              style={{ transform: "perspective(700px) rotateY(9deg) rotateX(-3deg)" }}
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-full bg-violet-500/30 flex items-center justify-center">
-                  <Stethoscope className="w-3 h-3 text-violet-300" />
-                </div>
-                <div>
-                  <p className="text-white/80 text-xs font-medium leading-none">Dr. Sarah Smith</p>
-                  <p className="text-violet-300/80 text-[10px] mt-0.5">Cardiology</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-0.5 mt-1">
-                {[1,2,3,4,5].map(s => <Star key={s} className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />)}
-              </div>
-            </motion.div>
-          </FloatingCard>
-        </div>
-
-        {/* Hero copy */}
+      {/* 3D Hero */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050d1a] via-[#0a1628] to-[#0f1d32]" />
+        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle, rgba(96,165,250,0.5) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
         <motion.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          className="relative z-10 text-center max-w-4xl mx-auto px-6 pt-20"
-        >
+          animate={{ scale: [1, 1.2, 1], opacity: [0.15, 0.25, 0.15] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full bg-blue-600/15 blur-[100px] pointer-events-none"
+        />
+        <motion.div
+          animate={{ scale: [1.1, 1, 1.1], opacity: [0.1, 0.2, 0.1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-violet-500/15 blur-[100px] pointer-events-none"
+        />
+
+        <HeroScene />
+
+        <motion.div style={{ opacity: heroOpacity }} className="relative z-10 text-center px-6 max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 bg-blue-500/15 border border-blue-400/25 rounded-full px-4 py-1.5 mb-8"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.12] backdrop-blur-sm text-xs font-semibold text-blue-300 mb-8"
           >
-            <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-            <span className="text-blue-300/90 text-xs font-medium tracking-wide">Healthcare Management Platform</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            Powered by GPT-5 AI &middot; HIPAA Ready
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.18 }}
-            className="text-[clamp(2.5rem,7vw,4.75rem)] font-extrabold text-white leading-[1.1] tracking-tight mb-6"
+            transition={{ duration: 0.7, delay: 0.35 }}
+            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.08] mb-6 tracking-tight"
           >
-            Modern Healthcare
+            The Future of
             <br />
-            <span className="bg-gradient-to-r from-blue-400 via-sky-300 to-blue-500 bg-clip-text text-transparent">
-              Management System
+            <span className="bg-gradient-to-r from-blue-400 via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+              Patient Care
             </span>
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.36 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
             className="text-base md:text-lg text-slate-400 max-w-xl mx-auto mb-10 leading-relaxed"
           >
-            Streamline patient records, appointments, and medical data with a unified platform built for modern healthcare teams.
+            AI-powered patient management with intelligent diagnostics, automated documentation, and smart scheduling — built for modern healthcare teams.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.52 }}
+            transition={{ duration: 0.5, delay: 0.65 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
             <Link href="/register">
-              <Button size="lg" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 h-11 text-sm rounded-xl shadow-lg shadow-blue-900/40 gap-2 transition-all duration-200">
-                Start for Free
-                <ArrowRight className="w-4 h-4" />
+              <Button size="lg" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-xl shadow-blue-600/30 h-12 px-8 rounded-xl text-sm gap-2 transition-all hover:scale-[1.02]">
+                Start Free Trial <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
-            <Link href="/login">
-              <Button size="lg" variant="outline" className="border-white/15 text-white/90 bg-white/[0.07] hover:bg-white/[0.12] backdrop-blur-sm px-8 h-11 text-sm font-medium rounded-xl transition-all duration-200">
-                Sign In
+            <a href="#services">
+              <Button variant="outline" size="lg" className="border-white/15 text-white/80 hover:text-white hover:bg-white/10 hover:border-white/25 h-12 px-8 rounded-xl text-sm gap-2 bg-white/[0.04] backdrop-blur-sm">
+                <Play className="w-4 h-4" /> Explore Features
               </Button>
-            </Link>
+            </a>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.8 }}
-            className="mt-20 flex flex-col items-center gap-1 text-slate-600"
+            transition={{ duration: 0.5, delay: 1 }}
+            className="flex items-center justify-center gap-8 mt-14 flex-wrap"
           >
-            <motion.div animate={{ y: [0, 5, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
-              <ChevronDown className="w-4 h-4" />
-            </motion.div>
-            <span className="text-[11px] tracking-widest uppercase">Scroll</span>
+            {[
+              { icon: Users, label: "Patient Records" },
+              { icon: Brain, label: "AI Diagnostics" },
+              { icon: Calendar, label: "Smart Scheduling" },
+              { icon: Shield, label: "Secure & Private" },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center gap-2 text-white/40 text-xs">
+                <item.icon className="w-3.5 h-3.5 text-blue-400/60" />
+                <span>{item.label}</span>
+              </div>
+            ))}
           </motion.div>
+        </motion.div>
+
+        <motion.div
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10"
+        >
+          <div className="w-6 h-10 rounded-full border-2 border-white/20 flex items-start justify-center p-1.5">
+            <motion.div
+              animate={{ y: [0, 12, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              className="w-1.5 h-1.5 rounded-full bg-white/50"
+            />
+          </div>
         </motion.div>
       </section>
 
-      {/* ── Stats ──────────────────────────────────────────── */}
-      <section id="stats" className="bg-gradient-to-r from-blue-600 to-blue-700 py-14">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-white/15">
-            {STATS.map((stat, i) => (
-              <StatItem key={stat.label} stat={stat} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Services ───────────────────────────────────────── */}
-      <section id="services" className="py-28 bg-slate-50">
+      {/* Services */}
+      <section id="services" className="py-24 bg-slate-50/50">
         <div className="max-w-6xl mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-xl mb-16"
-          >
-            <span className="inline-block text-blue-600 text-xs font-semibold uppercase tracking-widest mb-4">
-              Our Services
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 leading-tight mb-4">
-              Everything you need to run your practice
-            </h2>
-            <p className="text-slate-500 text-base leading-relaxed">
-              A complete suite of tools designed to modernize every aspect of healthcare administration.
-            </p>
-          </motion.div>
-
+          <SectionHeading badge="Core Features" title="Everything Your Clinic Needs" subtitle="A comprehensive suite of tools designed to streamline every aspect of healthcare management." />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {SERVICES.map((service, i) => (
-              <ServiceCard key={service.title} service={service} index={i} />
-            ))}
+            {SERVICES.map((service, i) => <ServiceCard key={service.title} service={service} index={i} />)}
           </div>
         </div>
       </section>
 
-      {/* ── Role-based access ──────────────────────────────── */}
-      <section className="py-28 bg-white overflow-hidden">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-
-            <motion.div
-              initial={{ opacity: 0, x: -32 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.65 }}
-            >
-              <span className="inline-block text-emerald-600 text-xs font-semibold uppercase tracking-widest mb-5">
-                Built for Teams
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-5 leading-tight">
-                Role-based access for
-                <br />your entire team
-              </h2>
-              <p className="text-slate-500 mb-8 leading-relaxed text-[15px]">
-                MediCare PMS adapts to every member of your healthcare team with purpose-built views and permissions for each role.
-              </p>
-
-              <div className="space-y-3">
-                {ROLES.map(({ role, desc, badge, dot }) => (
-                  <div key={role} className="flex items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
-                    <div className="flex items-center gap-2 flex-shrink-0 pt-0.5">
-                      <div className={`w-2 h-2 rounded-full ${dot}`} />
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge}`}>{role}</span>
-                    </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
-                  </div>
-                ))}
-              </div>
-
-              <Link href="/register" className="inline-block mt-8">
-                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl gap-2 h-11 px-6 text-sm shadow-sm">
-                  Get Started Free <ArrowRight className="w-4 h-4" />
-                </Button>
-              </Link>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 32 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.65, delay: 0.1 }}
-              className="relative"
-            >
-              {/* Soft glow behind mockup */}
-              <div className="absolute -inset-6 bg-blue-50 rounded-3xl -z-10" />
-
-              <div
-                className="rounded-2xl overflow-hidden border border-slate-200 shadow-2xl shadow-slate-200/60"
-                style={{ transform: "perspective(1100px) rotateY(-7deg) rotateX(3deg)", transformStyle: "preserve-3d" }}
-              >
-                {/* Browser chrome */}
-                <div className="bg-slate-800 px-4 py-2.5 flex items-center gap-1.5">
-                  {["bg-red-400", "bg-yellow-400", "bg-green-400"].map(c => (
-                    <div key={c} className={`w-2.5 h-2.5 rounded-full ${c}`} />
-                  ))}
-                  <div className="ml-3 bg-slate-700/80 rounded-md px-3 py-1 text-slate-400 text-[11px] flex-1 max-w-[220px] truncate">
-                    medicare-pms.app/dashboard
-                  </div>
-                </div>
-
-                {/* Dashboard body */}
-                <div className="bg-slate-50 p-4 space-y-3">
-                  {/* Stat cards */}
-                  <div className="grid grid-cols-4 gap-2">
-                    {[
-                      { label: "Patients", val: "284", color: "border-l-blue-500" },
-                      { label: "Doctors", val: "12", color: "border-l-violet-500" },
-                      { label: "Today", val: "18", color: "border-l-emerald-500" },
-                      { label: "Records", val: "1.2k", color: "border-l-amber-500" },
-                    ].map(s => (
-                      <div key={s.label} className={`bg-white rounded-xl border-l-2 ${s.color} border border-slate-100 p-2.5`}>
-                        <div className="text-[10px] text-slate-400 mb-1">{s.label}</div>
-                        <div className="text-sm font-bold text-slate-800">{s.val}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Chart */}
-                  <div className="bg-white rounded-xl border border-slate-100 p-3">
-                    <div className="text-[11px] font-semibold text-slate-700 mb-3">Monthly Appointments</div>
-                    <div className="flex items-end gap-1 h-16">
-                      {[40, 62, 48, 78, 60, 72, 88, 68, 82, 94, 76, 86].map((h, i) => (
-                        <div
-                          key={i}
-                          className="flex-1 rounded-t-sm bg-blue-500/70"
-                          style={{ height: `${h}%` }}
-                        />
-                      ))}
-                    </div>
-                    <div className="flex justify-between mt-1.5">
-                      {["J","F","M","A","M","J","J","A","S","O","N","D"].map((m, i) => (
-                        <span key={i} className="text-[9px] text-slate-400">{m}</span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Patient list */}
-                  <div className="bg-white rounded-xl border border-slate-100 overflow-hidden">
-                    <div className="px-3 py-2 border-b border-slate-50">
-                      <span className="text-[11px] font-semibold text-slate-700">Recent Patients</span>
-                    </div>
-                    {[
-                      { name: "John Williams", status: "Confirmed", c: "text-emerald-700 bg-emerald-50" },
-                      { name: "Maria Garcia", status: "Scheduled", c: "text-blue-700 bg-blue-50" },
-                      { name: "Robert Chen", status: "Completed", c: "text-slate-600 bg-slate-100" },
-                    ].map(p => (
-                      <div key={p.name} className="flex items-center justify-between px-3 py-2 border-b border-slate-50 last:border-0">
-                        <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-full bg-blue-100 flex items-center justify-center">
-                            <span className="text-blue-600 text-[9px] font-bold">{p.name.charAt(0)}</span>
-                          </div>
-                          <span className="text-[11px] text-slate-700">{p.name}</span>
-                        </div>
-                        <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded-md ${p.c}`}>{p.status}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+      {/* AI Section */}
+      <section id="ai" className="py-24 bg-gradient-to-br from-[#050d1a] via-[#0a1628] to-[#111827] relative overflow-hidden">
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "radial-gradient(circle, rgba(96,165,250,0.5) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
+        <div className="max-w-6xl mx-auto px-6 relative z-10">
+          <SectionHeading badge="AI-Powered" title="Intelligence Built In" subtitle="GPT-5 powered clinical AI that assists with diagnosis, documentation, and scheduling." light />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {AI_FEATURES.map((feat, idx) => <AIFeatureCard key={feat.title} feat={feat} index={idx} />)}
           </div>
-        </div>
-      </section>
-
-      {/* ── Testimonials ───────────────────────────────────── */}
-      <section id="testimonials" className="py-28 bg-[#0c1525]">
-        <div className="max-w-3xl mx-auto px-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5, delay: 0.5 }}
+            className="text-center mt-12"
           >
-            <span className="inline-block text-blue-400 text-xs font-semibold uppercase tracking-widest mb-6">
-              Testimonials
-            </span>
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-16">
-              Trusted by healthcare professionals
-            </h2>
+            <Link href="/register">
+              <Button size="lg" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-xl shadow-blue-600/20 h-11 px-8 rounded-xl text-sm gap-2">
+                Try AI Assistant <Sparkles className="w-4 h-4" />
+              </Button>
+            </Link>
           </motion.div>
+        </div>
+      </section>
 
-          <div className="relative h-64">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTestimonial}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.45 }}
-                className="absolute inset-0 flex flex-col items-center justify-center"
-              >
-                <div className="flex gap-0.5 mb-6">
-                  {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-amber-400 text-amber-400" />)}
-                </div>
-                <blockquote className="text-slate-300 text-lg leading-relaxed mb-7 italic max-w-2xl">
-                  "{TESTIMONIALS[activeTestimonial].text}"
-                </blockquote>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
-                    <span className="text-white text-xs font-semibold">{TESTIMONIALS[activeTestimonial].initials}</span>
-                  </div>
-                  <div className="text-left">
-                    <p className="text-white text-sm font-semibold">{TESTIMONIALS[activeTestimonial].name}</p>
-                    <p className="text-blue-400 text-xs">{TESTIMONIALS[activeTestimonial].role}</p>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <div className="flex justify-center gap-1.5 mt-2">
-            {TESTIMONIALS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveTestimonial(i)}
-                className={`rounded-full transition-all duration-300 ${
-                  i === activeTestimonial ? "w-6 h-1.5 bg-blue-500" : "w-1.5 h-1.5 bg-slate-700 hover:bg-slate-500"
-                }`}
-              />
-            ))}
+      {/* Stats */}
+      <section id="stats" className="py-20 bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)", backgroundSize: "48px 48px" }} />
+        <div className="max-w-5xl mx-auto px-6 relative z-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {STATS.map((stat, i) => <StatCard key={stat.label} stat={stat} index={i} />)}
           </div>
         </div>
       </section>
 
-      {/* ── CTA ────────────────────────────────────────────── */}
-      <section className="py-28 bg-white">
-        <div className="max-w-2xl mx-auto px-6 text-center">
+      {/* Testimonials */}
+      <section id="testimonials" className="py-24 bg-white">
+        <div className="max-w-6xl mx-auto px-6">
+          <SectionHeading badge="Testimonials" title="Trusted by Healthcare Professionals" subtitle="Hear from doctors and administrators who use MediCare PMS every day." />
+          <div className="max-w-3xl mx-auto">
+            <div className="relative min-h-[220px]">
+              <AnimatePresence mode="wait">
+                {TESTIMONIALS.map((t, idx) =>
+                  idx === activeTestimonial ? (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -16 }}
+                      transition={{ duration: 0.4 }}
+                      className="absolute inset-0"
+                    >
+                      <div className="bg-slate-50 rounded-3xl p-8 md:p-10 border border-slate-100 shadow-sm">
+                        <div className="flex items-center gap-1 mb-5">
+                          {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-amber-400 text-amber-400" />)}
+                        </div>
+                        <p className="text-slate-600 text-base md:text-lg leading-relaxed mb-6 italic">"{t.text}"</p>
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-white font-semibold text-sm shadow-md">
+                            {t.initials}
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-slate-900">{t.name}</p>
+                            <p className="text-xs text-slate-500">{t.role}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ) : null
+                )}
+              </AnimatePresence>
+            </div>
+            <div className="flex items-center justify-center gap-2 mt-8">
+              {TESTIMONIALS.map((_, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveTestimonial(idx)}
+                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${idx === activeTestimonial ? "bg-blue-600 w-8" : "bg-slate-200 hover:bg-slate-300"}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="py-24 bg-gradient-to-br from-[#050d1a] via-[#0a1628] to-[#111827] relative overflow-hidden">
+        <motion.div
+          animate={{ scale: [1, 1.3, 1], opacity: [0.1, 0.2, 0.1] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-blue-600/10 blur-[120px] pointer-events-none"
+        />
+        <div className="max-w-3xl mx-auto px-6 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.65 }}
+            transition={{ duration: 0.6 }}
           >
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 shadow-xl shadow-blue-200 mb-8">
-              <Hospital className="w-8 h-8 text-white" />
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-semibold text-blue-300 mb-6">
+              <Sparkles className="w-3 h-3" />Get Started Today
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4 tracking-tight">
-              Ready to modernize your practice?
+            <h2 className="text-3xl md:text-5xl font-bold text-white mb-5 tracking-tight leading-tight">
+              Ready to Transform
+              <br />
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+                Your Practice?
+              </span>
             </h2>
-            <p className="text-slate-500 mb-10 text-[15px] leading-relaxed max-w-lg mx-auto">
-              Join healthcare professionals who use MediCare PMS to deliver better patient care every day.
+            <p className="text-slate-400 text-base md:text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+              Join healthcare teams already using MediCare PMS to deliver better patient outcomes with AI-powered workflows.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/register">
-                <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 h-11 text-sm rounded-xl gap-2 shadow-sm">
-                  Create Free Account <ArrowRight className="w-4 h-4" />
+                <Button size="lg" className="bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-xl shadow-blue-600/25 h-13 px-10 rounded-xl text-base gap-2 transition-all hover:scale-[1.02]">
+                  Create Free Account <ChevronRight className="w-5 h-5" />
                 </Button>
               </Link>
               <Link href="/login">
-                <Button size="lg" variant="outline" className="border-slate-200 text-slate-700 hover:bg-slate-50 px-8 h-11 text-sm font-medium rounded-xl">
+                <Button variant="outline" size="lg" className="border-white/15 text-white/80 hover:text-white hover:bg-white/10 h-13 px-8 rounded-xl text-base bg-white/[0.04]">
                   Sign In
                 </Button>
               </Link>
@@ -707,20 +703,24 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Footer ─────────────────────────────────────────── */}
-      <footer className="bg-slate-950 border-t border-slate-800/60">
-        <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center">
-              <Hospital className="w-3.5 h-3.5 text-white" />
+      {/* Footer */}
+      <footer className="bg-[#050d1a] border-t border-white/5 py-10">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
+                <Hospital className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-white/80 font-semibold text-sm">MediCare <span className="text-blue-400">PMS</span></span>
             </div>
-            <span className="text-slate-300 font-medium text-sm">MediCare PMS</span>
-          </div>
-          <p className="text-slate-600 text-xs">© 2026 MediCare PMS. All rights reserved.</p>
-          <div className="flex items-center gap-5 text-xs text-slate-500">
-            {["Privacy", "Terms", "Support"].map(l => (
-              <a key={l} href="#" className="hover:text-slate-300 transition-colors">{l}</a>
-            ))}
+            <p className="text-slate-500 text-xs">
+              &copy; {new Date().getFullYear()} MediCare PMS. Built with AI-powered intelligence.
+            </p>
+            <div className="flex items-center gap-6 text-xs text-slate-500">
+              <span>Privacy Policy</span>
+              <span>Terms of Service</span>
+              <span>HIPAA Compliance</span>
+            </div>
           </div>
         </div>
       </footer>

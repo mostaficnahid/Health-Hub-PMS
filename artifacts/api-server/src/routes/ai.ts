@@ -13,9 +13,48 @@ function setSseHeaders(res: any) {
   res.setHeader("X-Accel-Buffering", "no");
 }
 
+const VALID_ROLES = new Set(["user", "assistant"]);
+
+async function streamWithAbort(
+  res: any,
+  req: any,
+  messages: { role: string; content: string }[],
+  maxTokens = 8192
+) {
+  let aborted = false;
+  req.on("close", () => { aborted = true; });
+
+  try {
+    const stream = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      max_completion_tokens: maxTokens,
+      messages: messages as any,
+      stream: true,
+    });
+
+    for await (const chunk of stream) {
+      if (aborted) {
+        stream.controller?.abort?.();
+        break;
+      }
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    }
+  } catch (err: any) {
+    if (!aborted) {
+      res.write(`data: ${JSON.stringify({ content: `\n\n⚠️ Error: ${err.message}` })}\n\n`);
+    }
+  }
+
+  if (!aborted) {
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+  }
+}
+
 router.post("/ai/diagnose", requireAuth, async (req, res): Promise<void> => {
   const { symptoms, patientAge, patientGender, medicalHistory } = req.body;
-  if (!symptoms) { res.status(400).json({ error: "symptoms required" }); return; }
+  if (!symptoms || typeof symptoms !== "string") { res.status(400).json({ error: "symptoms required" }); return; }
 
   setSseHeaders(res);
 
@@ -54,32 +93,15 @@ ${symptoms}${patientAge ? `\n**Age:** ${patientAge}` : ""}${patientGender ? `\n*
 
 Please provide a comprehensive clinical assessment.`;
 
-  try {
-    const stream = await openai.chat.completions.create({
-      model: "gpt-5.2",
-      max_completion_tokens: 8192,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      stream: true,
-    });
-
-    for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content;
-      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
-    }
-  } catch (err: any) {
-    res.write(`data: ${JSON.stringify({ content: `\n\n⚠️ Error: ${err.message}` })}\n\n`);
-  }
-
-  res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-  res.end();
+  await streamWithAbort(res, req, [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ]);
 });
 
 router.post("/ai/generate-notes", requireAuth, async (req, res): Promise<void> => {
   const { doctorNotes, patientName, diagnosis, visitType } = req.body;
-  if (!doctorNotes) { res.status(400).json({ error: "doctorNotes required" }); return; }
+  if (!doctorNotes || typeof doctorNotes !== "string") { res.status(400).json({ error: "doctorNotes required" }); return; }
 
   setSseHeaders(res);
 
@@ -128,27 +150,10 @@ ${doctorNotes}${patientName ? `\n**Patient:** ${patientName}` : ""}${diagnosis ?
 
 Please generate complete structured SOAP documentation.`;
 
-  try {
-    const stream = await openai.chat.completions.create({
-      model: "gpt-5.2",
-      max_completion_tokens: 8192,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      stream: true,
-    });
-
-    for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content;
-      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
-    }
-  } catch (err: any) {
-    res.write(`data: ${JSON.stringify({ content: `\n\n⚠️ Error: ${err.message}` })}\n\n`);
-  }
-
-  res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-  res.end();
+  await streamWithAbort(res, req, [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ]);
 });
 
 router.post("/ai/smart-schedule", requireAuth, async (req, res): Promise<void> => {
@@ -222,6 +227,12 @@ router.post("/ai/chat", requireAuth, async (req, res): Promise<void> => {
   const { messages: chatHistory, context } = req.body;
   if (!chatHistory || !Array.isArray(chatHistory)) { res.status(400).json({ error: "messages array required" }); return; }
 
+  const sanitized = chatHistory
+    .filter((m: any) => VALID_ROLES.has(m.role) && typeof m.content === "string" && m.content.trim())
+    .map((m: any) => ({ role: m.role as "user" | "assistant", content: m.content.trim() }));
+
+  if (sanitized.length === 0) { res.status(400).json({ error: "No valid messages provided" }); return; }
+
   setSseHeaders(res);
 
   const systemPrompt = `You are MediCare AI — an exceptionally intelligent, knowledgeable, and helpful assistant integrated into MediCare PMS. You have expertise across all domains but excel in:
@@ -262,27 +273,10 @@ ${context ? `**Current Context:** ${context}` : ""}
 
 Always answer the question fully and completely. Do not truncate responses unnecessarily.`;
 
-  try {
-    const stream = await openai.chat.completions.create({
-      model: "gpt-5.2",
-      max_completion_tokens: 8192,
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...chatHistory.map((m: any) => ({ role: m.role, content: m.content })),
-      ],
-      stream: true,
-    });
-
-    for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content;
-      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
-    }
-  } catch (err: any) {
-    res.write(`data: ${JSON.stringify({ content: `I apologize, but I encountered an error: ${err.message}. Please try again.` })}\n\n`);
-  }
-
-  res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-  res.end();
+  await streamWithAbort(res, req, [
+    { role: "system", content: systemPrompt },
+    ...sanitized,
+  ]);
 });
 
 export default router;
