@@ -50,8 +50,8 @@ export default function DashboardPage() {
   const diagnosisDistribution = useCustomFetch<{ diagnosis: string; count: number }[]>("/api/dashboard/diagnosis-distribution");
 
   const statCards = [
-    { label: "Total Patients", value: stats?.totalPatients, icon: Users, color: "text-blue-600 bg-blue-50", href: "/patients" },
-    { label: "Total Doctors", value: stats?.totalDoctors, icon: Stethoscope, color: "text-violet-600 bg-violet-50", href: "/doctors" },
+    { label: "Total Patients", value: stats?.totalPatients, icon: Users, color: "text-red-600 bg-red-50", href: "/patients" },
+    { label: "Total Doctors", value: stats?.totalDoctors, icon: Stethoscope, color: "text-rose-600 bg-rose-50", href: "/doctors" },
     { label: "Total Appointments", value: stats?.totalAppointments, icon: Calendar, color: "text-emerald-600 bg-emerald-50", href: "/appointments" },
     { label: "Today's Appointments", value: stats?.todayAppointments, icon: Activity, color: "text-orange-600 bg-orange-50", href: "/appointments" },
     { label: "Completed", value: stats?.completedAppointments, icon: CheckCircle, color: "text-green-600 bg-green-50", href: "/appointments" },
@@ -81,7 +81,7 @@ export default function DashboardPage() {
             <p className="text-sm text-muted-foreground mt-1">System-wide overview and analytics</p>
           </div>
           <Link href="/ai-assistant">
-            <Button size="sm" className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white shadow-sm gap-2">
+            <Button size="sm" className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-sm gap-2">
               <Brain className="w-3.5 h-3.5" />
               AI Assistant
             </Button>
@@ -292,7 +292,7 @@ export default function DashboardPage() {
         </div>
 
         {/* AI Assistant CTA */}
-        <Card className="border-0 shadow-sm bg-gradient-to-r from-blue-600 to-violet-600 text-white overflow-hidden relative">
+        <Card className="border-0 shadow-sm bg-gradient-to-r from-red-600 to-rose-600 text-white overflow-hidden relative">
           <CardContent className="p-5 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0">
@@ -304,7 +304,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <Link href="/ai-assistant">
-              <Button size="sm" className="bg-white text-blue-700 hover:bg-blue-50 shadow-sm gap-2 flex-shrink-0 font-semibold">
+              <Button size="sm" className="bg-white text-red-700 hover:bg-red-50 shadow-sm gap-2 flex-shrink-0 font-semibold">
                 Try Now <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </Link>

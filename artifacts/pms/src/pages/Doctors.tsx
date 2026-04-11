@@ -34,9 +34,9 @@ const SPEC_COLORS: Record<string, string> = {
   Neurology: "bg-purple-50 text-purple-700",
   Oncology: "bg-orange-50 text-orange-700",
   Surgery: "bg-amber-50 text-amber-700",
-  "Internal Medicine": "bg-blue-50 text-blue-700",
+  "Internal Medicine": "bg-red-50 text-red-700",
   Orthopedics: "bg-green-50 text-green-700",
-  Psychiatry: "bg-violet-50 text-violet-700",
+  Psychiatry: "bg-pink-50 text-pink-700",
 };
 
 export default function DoctorsPage() {
@@ -159,7 +159,7 @@ export default function DoctorsPage() {
                   <h3 className="font-semibold text-sm">Dr. {doctor.firstName} {doctor.lastName}</h3>
                   <Badge
                     variant="secondary"
-                    className={`text-xs mt-1 ${SPEC_COLORS[doctor.specialization] ?? "bg-blue-50 text-blue-700"}`}
+                    className={`text-xs mt-1 ${SPEC_COLORS[doctor.specialization] ?? "bg-red-50 text-red-700"}`}
                   >
                     {doctor.specialization}
                   </Badge>

@@ -126,7 +126,7 @@ function renderMarkdown(text: string): React.ReactNode {
 
     if (line.startsWith("> ")) {
       elements.push(
-        <blockquote key={_mkKey++} className="border-l-4 border-blue-300 pl-4 py-1 my-2 bg-blue-50/50 rounded-r-lg text-slate-700 italic text-sm">
+        <blockquote key={_mkKey++} className="border-l-4 border-red-300 pl-4 py-1 my-2 bg-red-50/50 rounded-r-lg text-slate-700 italic text-sm">
           {inlineFormat(line.slice(2), "")}
         </blockquote>
       );
@@ -155,7 +155,7 @@ function renderMarkdown(text: string): React.ReactNode {
           <ul key={_mkKey++} className="list-none pl-0 my-2 space-y-1">
             {items.map((it) => (
               <li key={_mkKey++} className="flex items-start gap-2 text-sm leading-relaxed text-slate-700">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-400 flex-shrink-0 mt-2" />
+                <span className="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0 mt-2" />
                 <span>{inlineFormat(it, "")}</span>
               </li>
             ))}
@@ -294,7 +294,7 @@ function ChatTab() {
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center gap-5 pb-4">
             <div className="flex flex-col items-center gap-2 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-blue-200">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center shadow-lg shadow-red-200">
                 <Bot className="w-7 h-7 text-white" />
               </div>
               <div>
@@ -309,11 +309,11 @@ function ChatTab() {
                 <button
                   key={q}
                   onClick={() => send(q)}
-                  className="group text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 transition-all duration-150 text-xs text-slate-600 hover:text-blue-700"
+                  className="group text-left px-3 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 transition-all duration-150 text-xs text-slate-600 hover:text-red-700"
                 >
                   <div className="flex items-center gap-1.5 mb-1">
-                    <Icon className="w-3 h-3 text-slate-400 group-hover:text-blue-500" />
-                    <span className="font-semibold text-slate-500 group-hover:text-blue-600">{label}</span>
+                    <Icon className="w-3 h-3 text-slate-400 group-hover:text-red-500" />
+                    <span className="font-semibold text-slate-500 group-hover:text-red-600">{label}</span>
                   </div>
                   <span className="line-clamp-2">{q}</span>
                 </button>
@@ -330,14 +330,14 @@ function ChatTab() {
               )}
             >
               {msg.role === "assistant" && (
-                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
                   <Brain className="w-3.5 h-3.5 text-white" />
                 </div>
               )}
               <div className={cn(
                 "rounded-2xl",
                 msg.role === "user"
-                  ? "bg-blue-600 text-white px-4 py-2.5 max-w-[75%]"
+                  ? "bg-red-600 text-white px-4 py-2.5 max-w-[75%]"
                   : "bg-white border border-slate-100 shadow-sm px-4 py-3 max-w-[88%] min-w-0 w-full"
               )}>
                 {msg.role === "assistant" ? (
@@ -346,13 +346,13 @@ function ChatTab() {
                       ? renderMarkdown(msg.content)
                       : streaming && i === messages.length - 1
                         ? <span className="inline-flex items-center gap-1 text-sm text-slate-400">
-                            <span className="w-1.5 h-4 bg-blue-400 rounded-sm animate-pulse" />
+                            <span className="w-1.5 h-4 bg-red-400 rounded-sm animate-pulse" />
                             Thinking…
                           </span>
                         : null
                     }
                     {streaming && i === messages.length - 1 && msg.content && (
-                      <span className="inline-block w-1.5 h-4 bg-blue-500 rounded-sm animate-pulse ml-0.5 align-middle" />
+                      <span className="inline-block w-1.5 h-4 bg-red-500 rounded-sm animate-pulse ml-0.5 align-middle" />
                     )}
                     {msg.content && !streaming && (
                       <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100">
@@ -367,7 +367,7 @@ function ChatTab() {
                 ) : (
                   <div>
                     <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                    <p className="text-[10px] text-blue-200 mt-1 text-right">
+                    <p className="text-[10px] text-red-200 mt-1 text-right">
                       {msg.timestamp.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
                     </p>
                   </div>
@@ -401,7 +401,7 @@ function ChatTab() {
             onChange={e => { setInput(e.target.value); autoResize(); }}
             onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
             placeholder="Ask anything — clinical guidelines, drug interactions, diagnosis support, general questions… (Shift+Enter for new line)"
-            className="flex-1 min-h-[44px] max-h-[160px] resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100 transition-all placeholder:text-slate-400"
+            className="flex-1 min-h-[44px] max-h-[160px] resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-red-400 focus:bg-white focus:ring-2 focus:ring-red-100 transition-all placeholder:text-slate-400"
             rows={1}
             style={{ height: "44px" }}
           />
@@ -414,7 +414,7 @@ function ChatTab() {
               onClick={() => send()}
               disabled={!input.trim()}
               size="sm"
-              className="h-11 px-4 flex-shrink-0 bg-blue-600 hover:bg-blue-700 shadow-sm"
+              className="h-11 px-4 flex-shrink-0 bg-red-600 hover:bg-red-700 shadow-sm"
             >
               <Send className="w-4 h-4" />
             </Button>
@@ -502,7 +502,7 @@ function DiagnoseTab() {
             <Square className="w-4 h-4" />Stop Analysis
           </Button>
         ) : (
-          <Button onClick={analyze} disabled={!symptoms.trim()} className="w-full bg-blue-600 hover:bg-blue-700 gap-2 shadow-sm">
+          <Button onClick={analyze} disabled={!symptoms.trim()} className="w-full bg-red-600 hover:bg-red-700 gap-2 shadow-sm">
             <Brain className="w-4 h-4" />Analyze Symptoms
           </Button>
         )}
@@ -520,23 +520,23 @@ function DiagnoseTab() {
           <div className="p-4">
             <div className="flex items-center justify-between mb-3 sticky top-0 bg-slate-50/95 pb-2 border-b border-slate-100">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-blue-600 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-lg bg-red-600 flex items-center justify-center">
                   <Sparkles className="w-3.5 h-3.5 text-white" />
                 </div>
                 <span className="text-sm font-semibold text-slate-800">AI Clinical Assessment</span>
-                {loading && <Loader2 className="w-3.5 h-3.5 text-blue-500 animate-spin" />}
+                {loading && <Loader2 className="w-3.5 h-3.5 text-red-500 animate-spin" />}
               </div>
               {result && <CopyButton text={result} />}
             </div>
             <div>
               {renderMarkdown(result)}
-              {loading && <span className="inline-block w-1.5 h-4 bg-blue-500 rounded-sm animate-pulse ml-0.5 align-middle" />}
+              {loading && <span className="inline-block w-1.5 h-4 bg-red-500 rounded-sm animate-pulse ml-0.5 align-middle" />}
             </div>
           </div>
         ) : (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center">
-              <Brain className="w-7 h-7 text-blue-400" />
+            <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
+              <Brain className="w-7 h-7 text-red-400" />
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-700">AI Diagnosis Support</p>
@@ -545,7 +545,7 @@ function DiagnoseTab() {
             <div className="flex flex-wrap gap-2 justify-center mt-2">
               {["Chest pain", "Dyspnea", "Headache", "Fever + Rash"].map(s => (
                 <button key={s} onClick={() => setSymptoms(s)}
-                  className="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-500 hover:text-blue-600 transition-colors">
+                  className="text-xs px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-red-300 hover:bg-red-50 text-slate-500 hover:text-red-600 transition-colors">
                   {s}
                 </button>
               ))}
@@ -635,7 +635,7 @@ function NotesTab() {
               <Square className="w-4 h-4" />Stop
             </Button>
           ) : (
-            <Button onClick={generate} disabled={!rawNotes.trim()} className="flex-1 bg-blue-600 hover:bg-blue-700 gap-2 shadow-sm">
+            <Button onClick={generate} disabled={!rawNotes.trim()} className="flex-1 bg-red-600 hover:bg-red-700 gap-2 shadow-sm">
               <FileText className="w-4 h-4" />Generate SOAP Notes
             </Button>
           )}
@@ -760,7 +760,7 @@ function ScheduleTab() {
         </div>
       </div>
 
-      <Button onClick={suggest} disabled={!patientId || !doctorId || loading} className="w-full bg-blue-600 hover:bg-blue-700 gap-2 shadow-sm">
+      <Button onClick={suggest} disabled={!patientId || !doctorId || loading} className="w-full bg-red-600 hover:bg-red-700 gap-2 shadow-sm">
         {loading
           ? <><Loader2 className="w-4 h-4 animate-spin" />Analyzing optimal slots…</>
           : <><Calendar className="w-4 h-4" />Suggest Optimal Appointment Slots</>
@@ -770,7 +770,7 @@ function ScheduleTab() {
       {result && (
         <div className="space-y-3">
           <div className="flex items-center gap-2 pb-1">
-            <div className="w-6 h-6 rounded-lg bg-violet-600 flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-red-600 flex items-center justify-center">
               <Sparkles className="w-3.5 h-3.5 text-white" />
             </div>
             <span className="text-sm font-semibold">AI-Recommended Appointment Slots</span>
@@ -804,11 +804,11 @@ function ScheduleTab() {
             );
           })}
           {result.notes && (
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl flex gap-2">
-              <MessageSquare className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
+            <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex gap-2">
+              <MessageSquare className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-semibold text-blue-800 mb-1">Scheduling Notes & Recommendations</p>
-                <p className="text-xs text-blue-700 leading-relaxed">{result.notes}</p>
+                <p className="text-xs font-semibold text-red-800 mb-1">Scheduling Notes & Recommendations</p>
+                <p className="text-xs text-red-700 leading-relaxed">{result.notes}</p>
               </div>
             </div>
           )}
@@ -817,8 +817,8 @@ function ScheduleTab() {
 
       {!result && !loading && (
         <div className="border border-dashed border-slate-200 rounded-xl p-10 flex flex-col items-center justify-center text-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-violet-50 flex items-center justify-center">
-            <Calendar className="w-7 h-7 text-violet-400" />
+          <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
+            <Calendar className="w-7 h-7 text-red-400" />
           </div>
           <div>
             <p className="text-sm font-semibold text-slate-700">Smart Scheduling AI</p>
@@ -838,13 +838,13 @@ export default function AIAssistantPage() {
       <div className="space-y-5 max-w-6xl">
         <div className="flex items-center justify-between">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-violet-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-200">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 to-rose-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-red-200">
               <Brain className="w-6 h-6 text-white" />
             </div>
             <div>
               <h1 className="text-2xl font-bold flex items-center gap-2">
                 MediCare AI
-                <Badge className="bg-gradient-to-r from-blue-100 to-violet-100 text-blue-700 border-blue-200 text-xs font-semibold">GPT-5</Badge>
+                <Badge className="bg-gradient-to-r from-red-100 to-rose-100 text-red-700 border-red-200 text-xs font-semibold">GPT-5</Badge>
               </h1>
               <p className="text-sm text-muted-foreground mt-0.5">AI-powered clinical support — diagnosis, documentation, scheduling, and more</p>
             </div>

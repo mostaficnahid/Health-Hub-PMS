@@ -14,7 +14,7 @@ Full-stack Patient Management System (PMS) built as a pnpm workspace monorepo us
 - **Dashboard Analytics**: System stats, 5 charts (appointments by month, by status, patient growth 12-month area chart, disease analytics horizontal bar, patients by gender), top doctors, recent activity log, AI assistant CTA card
 - **AI Medical Assistant** (`/ai-assistant`): 4-tab interface — AI Chat (GPT-5 streaming chat), Symptom Analysis (differential diagnosis with streaming), SOAP Notes Generator (auto-format raw notes), Smart Scheduling (AI-suggested appointment slots)
 - **3D Landing Page** (`/`): Three.js/React Three Fiber animated hero with floating medical 3D objects (DNA helix, medical cross, pill capsule, heartbeat orb, shield torus, particle field), mouse-tracking camera, WebGL auto-detection with CSS particle fallback, dark gradient backgrounds, animated scroll-down indicator, services grid, AI features section, stats bar, auto-rotating testimonials, CTA, and footer
-- **Modern UI**: Medical blue theme, responsive sidebar (AI Features section with "New" badge), ShadCN components, Recharts charts, Framer Motion animations throughout
+- **Modern UI**: Red & white hospital theme throughout (CSS variables, sidebar, buttons, badges, charts — all red-based), responsive sidebar (AI Features section with "New" badge), ShadCN components, Recharts charts, Framer Motion animations
 - **Production UX**: Reusable `ConfirmDialog` (AlertDialog) replaces all `window.confirm` calls; sonner toast notifications on all CRUD success/error; multi-line `Textarea` for notes/symptoms/prescription/bio/lab-results/treatment-plan; fixed prescription truncation bug; rich empty states with icons
 
 ## Demo Credentials

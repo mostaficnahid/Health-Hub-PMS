@@ -179,10 +179,10 @@ export default function MedicalRecordDetailPage() {
               <CardContent className="space-y-3">
                 {sections.map(({ label, value, icon: Icon, important }) => (
                   value ? (
-                    <div key={label} className={`border rounded-xl p-4 ${important ? "border-blue-200 bg-blue-50/50" : "border-border"}`}>
+                    <div key={label} className={`border rounded-xl p-4 ${important ? "border-red-200 bg-red-50/50" : "border-border"}`}>
                       <div className="flex items-center gap-2 mb-2">
-                        <Icon className={`w-3.5 h-3.5 ${important ? "text-blue-600" : "text-muted-foreground"}`} />
-                        <p className={`text-xs font-semibold uppercase tracking-wide ${important ? "text-blue-700" : "text-muted-foreground"}`}>
+                        <Icon className={`w-3.5 h-3.5 ${important ? "text-red-600" : "text-muted-foreground"}`} />
+                        <p className={`text-xs font-semibold uppercase tracking-wide ${important ? "text-red-700" : "text-muted-foreground"}`}>
                           {label}
                         </p>
                       </div>

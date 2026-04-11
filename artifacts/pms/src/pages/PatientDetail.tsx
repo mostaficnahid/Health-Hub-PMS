@@ -100,7 +100,7 @@ export default function PatientDetailPage() {
   );
 
   const genderColor: Record<string, string> = {
-    male: "bg-blue-100 text-blue-700",
+    male: "bg-red-100 text-red-700",
     female: "bg-pink-100 text-pink-700",
     other: "bg-purple-100 text-purple-700",
   };
