@@ -645,7 +645,7 @@ export default function LandingPage() {
               <span className="text-gray-900 font-semibold text-sm">Medi<span className="text-red-600">Care</span></span>
             </div>
             <p className="text-gray-400 text-xs">
-              &copy; {new Date().getFullYear()} MediCare PMS. Built with AI-powered intelligence.
+              &copy; {new Date().getFullYear()} MediCare PMS. Developed by <span className="text-gray-600 font-medium">Mostafic Yellahy Nahid</span>
             </p>
             <div className="flex items-center gap-6 text-xs text-gray-400">
               <span className="hover:text-red-600 cursor-pointer transition-colors">Privacy Policy</span>
