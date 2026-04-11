@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, useMemo, Suspense } from "react";
 import { Link } from "wouter";
 import { motion, useScroll, useTransform, useInView, AnimatePresence } from "framer-motion";
 import {
-  Users, Stethoscope, Calendar, FileText, BarChart3,
-  Shield, ArrowRight, Hospital, CheckCircle,
+  Users, Stethoscope, Calendar, FileText,
+  Shield, ArrowRight, CheckCircle,
   Activity, Clock, Star, Zap, Lock, Brain, ChevronRight, Play, Sparkles, Menu, X,
   HeartPulse, Plus
 } from "lucide-react";
@@ -30,18 +30,18 @@ function HeartShape() {
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const t = clock.getElapsedTime();
-    const beat = 1 + Math.pow(Math.sin(t * 2.5), 2) * 0.08;
+    const beat = 1 + Math.pow(Math.sin(t * 2.5), 2) * 0.1;
     meshRef.current.scale.setScalar(beat * 1.8);
-    meshRef.current.rotation.y = Math.sin(t * 0.3) * 0.2;
+    meshRef.current.rotation.y = Math.sin(t * 0.3) * 0.25;
     meshRef.current.rotation.z = Math.PI;
     meshRef.current.position.y = Math.sin(t * 0.5) * 0.15 + 1.2;
   });
 
   return (
-    <group ref={meshRef} position={[3.2, 1.2, -1.5]}>
+    <group ref={meshRef} position={[3.5, 1.2, -1]}>
       <mesh>
-        <extrudeGeometry args={[heartShape, { depth: 0.25, bevelEnabled: true, bevelSegments: 12, bevelSize: 0.05, bevelThickness: 0.05, curveSegments: 32 }]} />
-        <meshStandardMaterial color="#dc2626" emissive="#b91c1c" emissiveIntensity={0.6} metalness={0.4} roughness={0.2} />
+        <extrudeGeometry args={[heartShape, { depth: 0.3, bevelEnabled: true, bevelSegments: 12, bevelSize: 0.06, bevelThickness: 0.06, curveSegments: 32 }]} />
+        <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={0.3} metalness={0.3} roughness={0.25} />
       </mesh>
     </group>
   );
@@ -52,17 +52,17 @@ function MedicalCross3D() {
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const t = clock.getElapsedTime();
-    meshRef.current.rotation.y = t * 0.25;
+    meshRef.current.rotation.y = t * 0.2;
     meshRef.current.rotation.z = Math.sin(t * 0.4) * 0.1;
-    meshRef.current.position.y = Math.sin(t * 0.6) * 0.2 - 0.5;
+    meshRef.current.position.y = Math.sin(t * 0.6) * 0.2 - 0.3;
   });
   return (
-    <group ref={meshRef} position={[-3.5, -0.5, -1]}>
-      <RoundedBox args={[1.2, 0.35, 0.2]} radius={0.08}>
-        <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={0.5} metalness={0.3} roughness={0.15} />
+    <group ref={meshRef} position={[-3.8, -0.3, -1.5]}>
+      <RoundedBox args={[1.4, 0.4, 0.22]} radius={0.1}>
+        <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={0.25} metalness={0.2} roughness={0.2} />
       </RoundedBox>
-      <RoundedBox args={[0.35, 1.2, 0.2]} radius={0.08}>
-        <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={0.5} metalness={0.3} roughness={0.15} />
+      <RoundedBox args={[0.4, 1.4, 0.22]} radius={0.1}>
+        <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={0.25} metalness={0.2} roughness={0.2} />
       </RoundedBox>
     </group>
   );
@@ -72,15 +72,15 @@ function DNAHelix() {
   const groupRef = useRef<THREE.Group>(null!);
   useFrame(({ clock }) => {
     if (!groupRef.current) return;
-    groupRef.current.rotation.y = clock.getElapsedTime() * 0.35;
+    groupRef.current.rotation.y = clock.getElapsedTime() * 0.3;
     groupRef.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.15) * 0.08;
   });
   const helixPoints = useMemo(() => {
     const pts: { pos1: [number, number, number]; pos2: [number, number, number]; y: number }[] = [];
-    for (let i = 0; i < 24; i++) {
-      const y = (i - 12) * 0.28;
-      const angle = i * 0.55;
-      const r = 0.55;
+    for (let i = 0; i < 28; i++) {
+      const y = (i - 14) * 0.25;
+      const angle = i * 0.5;
+      const r = 0.5;
       pts.push({
         pos1: [Math.cos(angle) * r, y, Math.sin(angle) * r],
         pos2: [Math.cos(angle + Math.PI) * r, y, Math.sin(angle + Math.PI) * r],
@@ -90,24 +90,24 @@ function DNAHelix() {
     return pts;
   }, []);
   return (
-    <group ref={groupRef} position={[3.8, -1.2, -2.5]} scale={0.9}>
+    <group ref={groupRef} position={[4.2, -1.5, -2]} scale={0.85}>
       {helixPoints.map((p, i) => (
         <group key={i}>
           <mesh position={p.pos1}>
             <sphereGeometry args={[0.07, 12, 12]} />
-            <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={0.4} />
+            <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={0.2} />
           </mesh>
           <mesh position={p.pos2}>
             <sphereGeometry args={[0.07, 12, 12]} />
-            <meshStandardMaterial color="#ffffff" emissive="#fca5a5" emissiveIntensity={0.3} />
+            <meshStandardMaterial color="#ffffff" emissive="#fecaca" emissiveIntensity={0.15} />
           </mesh>
           {i % 3 === 0 && (
             <mesh
               position={[(p.pos1[0] + p.pos2[0]) / 2, p.y, (p.pos1[2] + p.pos2[2]) / 2]}
               rotation={[0, 0, Math.atan2(p.pos2[2] - p.pos1[2], p.pos2[0] - p.pos1[0])]}
             >
-              <cylinderGeometry args={[0.012, 0.012, 1.1, 6]} />
-              <meshStandardMaterial color="#fca5a5" transparent opacity={0.35} />
+              <cylinderGeometry args={[0.012, 0.012, 1.0, 6]} />
+              <meshStandardMaterial color="#fca5a5" transparent opacity={0.4} />
             </mesh>
           )}
         </group>
@@ -121,19 +121,19 @@ function PillCapsule() {
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const t = clock.getElapsedTime();
-    meshRef.current.rotation.z = t * 0.35 + Math.PI / 5;
+    meshRef.current.rotation.z = t * 0.3 + Math.PI / 5;
     meshRef.current.rotation.x = Math.sin(t * 0.25) * 0.15;
     meshRef.current.position.y = Math.sin(t * 0.55 + 1) * 0.2 + 0.8;
   });
   return (
-    <group ref={meshRef} position={[-2.8, 0.8, 0.5]}>
+    <group ref={meshRef} position={[-2.5, 0.8, 0.8]}>
       <mesh position={[0, 0.22, 0]}>
-        <capsuleGeometry args={[0.18, 0.35, 16, 16]} />
-        <meshStandardMaterial color="#dc2626" emissive="#b91c1c" emissiveIntensity={0.3} metalness={0.25} roughness={0.25} />
+        <capsuleGeometry args={[0.2, 0.38, 16, 16]} />
+        <meshStandardMaterial color="#dc2626" emissive="#ef4444" emissiveIntensity={0.15} metalness={0.2} roughness={0.3} />
       </mesh>
       <mesh position={[0, -0.22, 0]}>
-        <capsuleGeometry args={[0.18, 0.35, 16, 16]} />
-        <meshStandardMaterial color="#ffffff" emissive="#fecaca" emissiveIntensity={0.2} metalness={0.15} roughness={0.3} />
+        <capsuleGeometry args={[0.2, 0.38, 16, 16]} />
+        <meshStandardMaterial color="#ffffff" emissive="#fff" emissiveIntensity={0.05} metalness={0.1} roughness={0.3} />
       </mesh>
     </group>
   );
@@ -144,15 +144,15 @@ function PulseOrb() {
   useFrame(({ clock }) => {
     if (!meshRef.current) return;
     const t = clock.getElapsedTime();
-    const beat = 1 + Math.pow(Math.sin(t * 3), 2) * 0.1;
+    const beat = 1 + Math.pow(Math.sin(t * 3), 2) * 0.12;
     meshRef.current.scale.setScalar(beat);
     meshRef.current.position.y = Math.sin(t * 0.45) * 0.25 - 1.8;
   });
   return (
     <Float speed={1.8} rotationIntensity={0.25} floatIntensity={0.4}>
-      <mesh ref={meshRef} position={[-1.5, -1.8, 1]}>
-        <Sphere args={[0.35, 48, 48]}>
-          <MeshDistortMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={0.5} distort={0.25} speed={2.5} roughness={0.15} metalness={0.5} />
+      <mesh ref={meshRef} position={[-1.2, -1.8, 1.5]}>
+        <Sphere args={[0.38, 48, 48]}>
+          <MeshDistortMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={0.3} distort={0.2} speed={2} roughness={0.2} metalness={0.3} />
         </Sphere>
       </mesh>
     </Float>
@@ -165,14 +165,14 @@ function StethoscopeRing() {
     if (!meshRef.current) return;
     const t = clock.getElapsedTime();
     meshRef.current.rotation.x = Math.sin(t * 0.3) * 0.4 + Math.PI / 3;
-    meshRef.current.rotation.y = t * 0.2;
+    meshRef.current.rotation.y = t * 0.15;
     meshRef.current.position.y = Math.sin(t * 0.4 + 2) * 0.2 + 2;
   });
   return (
     <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.3}>
-      <mesh ref={meshRef} position={[-3.8, 2, -1.5]}>
-        <Torus args={[0.4, 0.1, 16, 48]}>
-          <meshStandardMaterial color="#b91c1c" emissive="#991b1b" emissiveIntensity={0.4} metalness={0.7} roughness={0.1} />
+      <mesh ref={meshRef} position={[-4, 2, -1.5]}>
+        <Torus args={[0.42, 0.1, 16, 48]}>
+          <meshStandardMaterial color="#b91c1c" emissive="#ef4444" emissiveIntensity={0.2} metalness={0.6} roughness={0.15} />
         </Torus>
       </mesh>
     </Float>
@@ -181,8 +181,8 @@ function StethoscopeRing() {
 
 function FloatingParticles() {
   const points = useMemo(() => {
-    const p = new Float32Array(300 * 3);
-    for (let i = 0; i < 300; i++) {
+    const p = new Float32Array(250 * 3);
+    for (let i = 0; i < 250; i++) {
       p[i * 3] = (Math.random() - 0.5) * 18;
       p[i * 3 + 1] = (Math.random() - 0.5) * 12;
       p[i * 3 + 2] = (Math.random() - 0.5) * 12;
@@ -192,15 +192,14 @@ function FloatingParticles() {
   const ref = useRef<THREE.Points>(null!);
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    ref.current.rotation.y = clock.getElapsedTime() * 0.015;
-    ref.current.rotation.x = Math.sin(clock.getElapsedTime() * 0.008) * 0.03;
+    ref.current.rotation.y = clock.getElapsedTime() * 0.012;
   });
   return (
     <points ref={ref}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[points, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.025} color="#fca5a5" transparent opacity={0.5} sizeAttenuation />
+      <pointsMaterial size={0.028} color="#ef4444" transparent opacity={0.35} sizeAttenuation />
     </points>
   );
 }
@@ -242,10 +241,10 @@ function HeroScene() {
               height: Math.random() * 8 + 3,
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              background: i % 3 === 0 ? "#ef4444" : i % 3 === 1 ? "#fca5a5" : "#ffffff",
-              opacity: 0.25,
+              background: i % 2 === 0 ? "#ef4444" : "#fca5a5",
+              opacity: 0.2,
             }}
-            animate={{ y: [0, -18, 0], opacity: [0.15, 0.45, 0.15] }}
+            animate={{ y: [0, -18, 0], opacity: [0.1, 0.35, 0.1] }}
             transition={{ duration: Math.random() * 3 + 4, repeat: Infinity, ease: "easeInOut" }}
           />
         ))}
@@ -256,11 +255,11 @@ function HeroScene() {
   return (
     <Canvas camera={{ position: [0, 0, 7], fov: 50 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}
       onCreated={({ gl }) => { gl.setClearColor(0x000000, 0); }}>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[5, 5, 5]} intensity={1} color="#fff5f5" />
-      <pointLight position={[-5, 3, 3]} intensity={0.6} color="#ef4444" />
-      <pointLight position={[3, -2, 4]} intensity={0.4} color="#fca5a5" />
-      <pointLight position={[0, 5, 2]} intensity={0.3} color="#ffffff" />
+      <ambientLight intensity={0.6} />
+      <directionalLight position={[5, 5, 5]} intensity={1.2} color="#ffffff" />
+      <pointLight position={[-4, 3, 3]} intensity={0.8} color="#ef4444" />
+      <pointLight position={[3, -2, 4]} intensity={0.5} color="#fca5a5" />
+      <pointLight position={[0, 5, 2]} intensity={0.4} color="#ffffff" />
       <Suspense fallback={null}>
         <HeartShape />
         <MedicalCross3D />
@@ -276,12 +275,12 @@ function HeroScene() {
 }
 
 const SERVICES = [
-  { icon: Users, title: "Patient Management", desc: "Comprehensive patient profiles with medical history, allergies, emergency contacts, and demographic data.", accent: "from-red-500 to-red-600", iconBg: "bg-red-50", iconColor: "text-red-600", features: ["Digital patient records", "Search & filter", "Emergency contacts"] },
-  { icon: Stethoscope, title: "Doctor Directory", desc: "Manage your entire medical staff — specializations, qualifications, and scheduling in one place.", accent: "from-red-400 to-rose-600", iconBg: "bg-rose-50", iconColor: "text-rose-600", features: ["Staff profiles", "Specialization tracking", "Availability management"] },
-  { icon: Calendar, title: "Appointment Scheduling", desc: "Real-time booking with automated status tracking and multi-doctor appointment management.", accent: "from-red-600 to-red-700", iconBg: "bg-red-50", iconColor: "text-red-700", features: ["Real-time booking", "Status tracking", "Conflict prevention"] },
-  { icon: FileText, title: "Medical Records", desc: "Secure digital health records — diagnoses, prescriptions, lab results, and clinical notes.", accent: "from-rose-500 to-rose-600", iconBg: "bg-rose-50", iconColor: "text-rose-600", features: ["Diagnosis history", "Prescription tracking", "Lab results"] },
-  { icon: Brain, title: "AI Medical Assistant", desc: "GPT-5 powered AI — symptom analysis, SOAP notes generation, smart scheduling, and clinical chat.", accent: "from-red-500 to-rose-500", iconBg: "bg-red-50", iconColor: "text-red-500", features: ["Symptom diagnosis", "Auto SOAP notes", "Smart scheduling"] },
-  { icon: Shield, title: "Role-Based Access", desc: "Granular security with Admin, Doctor, and Receptionist roles — each with tailored permissions.", accent: "from-red-700 to-red-800", iconBg: "bg-red-50", iconColor: "text-red-800", features: ["Admin controls", "Doctor portal", "Receptionist access"] },
+  { icon: Users, title: "Patient Management", desc: "Comprehensive patient profiles with medical history, allergies, emergency contacts, and demographic data.", features: ["Digital patient records", "Search & filter", "Emergency contacts"] },
+  { icon: Stethoscope, title: "Doctor Directory", desc: "Manage your entire medical staff — specializations, qualifications, and scheduling in one place.", features: ["Staff profiles", "Specialization tracking", "Availability management"] },
+  { icon: Calendar, title: "Appointment Scheduling", desc: "Real-time booking with automated status tracking and multi-doctor appointment management.", features: ["Real-time booking", "Status tracking", "Conflict prevention"] },
+  { icon: FileText, title: "Medical Records", desc: "Secure digital health records — diagnoses, prescriptions, lab results, and clinical notes.", features: ["Diagnosis history", "Prescription tracking", "Lab results"] },
+  { icon: Brain, title: "AI Medical Assistant", desc: "GPT-5 powered AI — symptom analysis, SOAP notes generation, smart scheduling, and clinical chat.", features: ["Symptom diagnosis", "Auto SOAP notes", "Smart scheduling"] },
+  { icon: Shield, title: "Role-Based Access", desc: "Granular security with Admin, Doctor, and Receptionist roles — each with tailored permissions.", features: ["Admin controls", "Doctor portal", "Receptionist access"] },
 ];
 
 const STATS = [
@@ -297,16 +296,16 @@ const TESTIMONIALS = [
   { name: "Dr. Priya Sharma", role: "Pediatrician", initials: "PS", text: "Having complete patient history at my fingertips during consultations has dramatically improved the quality of care I provide." },
 ];
 
-function SectionHeading({ badge, title, subtitle, light = false }: { badge: string; title: string; subtitle: string; light?: boolean }) {
+function SectionHeading({ badge, title, subtitle, dark = false }: { badge: string; title: string; subtitle: string; dark?: boolean }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   return (
     <motion.div ref={ref} initial={{ opacity: 0, y: 24 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }} className="text-center mb-16">
-      <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-4 ${light ? "bg-white/10 text-red-200 border border-white/10" : "bg-red-50 text-red-600 border border-red-100"}`}>
+      <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold mb-4 ${dark ? "bg-white/10 text-white/80 border border-white/10" : "bg-red-50 text-red-600 border border-red-100"}`}>
         <Plus className="w-3 h-3" />{badge}
       </div>
-      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${light ? "text-white" : "text-slate-900"}`}>{title}</h2>
-      <p className={`text-base max-w-2xl mx-auto ${light ? "text-red-200/70" : "text-slate-500"}`}>{subtitle}</p>
+      <h2 className={`text-3xl md:text-4xl font-bold mb-4 ${dark ? "text-white" : "text-gray-900"}`}>{title}</h2>
+      <p className={`text-base max-w-2xl mx-auto ${dark ? "text-white/60" : "text-gray-500"}`}>{subtitle}</p>
     </motion.div>
   );
 }
@@ -314,20 +313,21 @@ function SectionHeading({ badge, title, subtitle, light = false }: { badge: stri
 function ServiceCard({ service, index }: { service: typeof SERVICES[0]; index: number }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
+  const Icon = service.icon;
   return (
-    <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: index * 0.08 }} className="group relative">
-      <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm hover:shadow-xl hover:shadow-red-100/40 transition-all duration-500 h-full flex flex-col relative overflow-hidden">
-        <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r ${service.accent} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-        <div className={`inline-flex items-center justify-center w-12 h-12 rounded-xl ${service.iconBg} mb-4 flex-shrink-0 group-hover:scale-110 transition-transform duration-300`}>
-          <service.icon className={`w-6 h-6 ${service.iconColor}`} />
+    <motion.div ref={ref} initial={{ opacity: 0, y: 40 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group relative">
+      <div className="bg-white rounded-2xl border border-gray-100 p-7 shadow-sm hover:shadow-xl hover:shadow-red-100/50 transition-all duration-500 h-full flex flex-col relative overflow-hidden hover:border-red-100">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-500 to-red-600 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-red-50 mb-5 flex-shrink-0 group-hover:bg-red-100 group-hover:scale-110 transition-all duration-300">
+          <Icon className="w-6 h-6 text-red-600" />
         </div>
-        <h3 className="text-base font-semibold text-slate-900 mb-2">{service.title}</h3>
-        <p className="text-sm text-slate-500 leading-relaxed mb-5 flex-1">{service.desc}</p>
-        <ul className="space-y-2 pt-4 border-t border-slate-50">
+        <h3 className="text-base font-bold text-gray-900 mb-2">{service.title}</h3>
+        <p className="text-sm text-gray-500 leading-relaxed mb-5 flex-1">{service.desc}</p>
+        <ul className="space-y-2 pt-4 border-t border-gray-50">
           {service.features.map(f => (
-            <li key={f} className="flex items-center gap-2 text-xs text-slate-600">
-              <CheckCircle className={`w-3.5 h-3.5 ${service.iconColor} flex-shrink-0`} />
-              {f}
+            <li key={f} className="flex items-center gap-2 text-xs text-gray-600">
+              <CheckCircle className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />{f}
             </li>
           ))}
         </ul>
@@ -337,32 +337,24 @@ function ServiceCard({ service, index }: { service: typeof SERVICES[0]; index: n
 }
 
 const AI_FEATURES = [
-  { icon: Brain, title: "AI Chat", desc: "Ask anything — clinical guidelines, drug interactions, treatment protocols, or general questions.", color: "red" },
-  { icon: Stethoscope, title: "Symptom Analysis", desc: "Enter symptoms and get a ranked differential diagnosis with red flags and recommended workup.", color: "rose" },
-  { icon: FileText, title: "SOAP Notes", desc: "Paste raw clinical notes and AI generates structured SOAP documentation with ICD-10 codes.", color: "white" },
-  { icon: Calendar, title: "Smart Scheduling", desc: "AI-optimized appointment suggestions based on doctor availability and visit urgency.", color: "pink" },
+  { icon: Brain, title: "AI Chat", desc: "Ask anything — clinical guidelines, drug interactions, treatment protocols, or general questions." },
+  { icon: Stethoscope, title: "Symptom Analysis", desc: "Enter symptoms and get a ranked differential diagnosis with red flags and recommended workup." },
+  { icon: FileText, title: "SOAP Notes", desc: "Paste raw clinical notes and AI generates structured SOAP documentation with ICD-10 codes." },
+  { icon: Calendar, title: "Smart Scheduling", desc: "AI-optimized appointment suggestions based on doctor availability and visit urgency." },
 ];
-
-const AI_COLORS: Record<string, { bg: string; text: string; border: string; glow: string }> = {
-  red: { bg: "bg-red-500/15", text: "text-red-400", border: "border-red-500/20", glow: "shadow-red-500/10" },
-  rose: { bg: "bg-rose-500/15", text: "text-rose-400", border: "border-rose-500/20", glow: "shadow-rose-500/10" },
-  white: { bg: "bg-white/10", text: "text-white", border: "border-white/15", glow: "shadow-white/5" },
-  pink: { bg: "bg-pink-500/15", text: "text-pink-400", border: "border-pink-500/20", glow: "shadow-pink-500/10" },
-};
 
 function AIFeatureCard({ feat, index }: { feat: typeof AI_FEATURES[0]; index: number }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const c = AI_COLORS[feat.color];
   const Icon = feat.icon;
   return (
     <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: index * 0.1 }}
-      className={`rounded-2xl border ${c.border} bg-white/[0.04] backdrop-blur-sm p-6 hover:bg-white/[0.08] transition-all duration-300 shadow-xl ${c.glow}`}>
-      <div className={`w-11 h-11 rounded-xl ${c.bg} flex items-center justify-center mb-4`}>
-        <Icon className={`w-5 h-5 ${c.text}`} />
+      className="rounded-2xl border border-red-200/60 bg-white p-6 hover:shadow-lg hover:shadow-red-100/40 transition-all duration-300 group">
+      <div className="w-11 h-11 rounded-xl bg-red-50 flex items-center justify-center mb-4 group-hover:bg-red-100 transition-colors">
+        <Icon className="w-5 h-5 text-red-600" />
       </div>
-      <h3 className="text-white font-semibold text-sm mb-2">{feat.title}</h3>
-      <p className="text-slate-400 text-xs leading-relaxed">{feat.desc}</p>
+      <h3 className="text-gray-900 font-bold text-sm mb-2">{feat.title}</h3>
+      <p className="text-gray-500 text-xs leading-relaxed">{feat.desc}</p>
     </motion.div>
   );
 }
@@ -372,11 +364,11 @@ function StatCard({ stat, index }: { stat: typeof STATS[0]; index: number }) {
   const inView = useInView(ref, { once: true });
   return (
     <motion.div ref={ref} initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ delay: index * 0.1, duration: 0.5 }} className="text-center">
-      <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 border border-white/20 mb-4">
+      <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/25 mb-4">
         <stat.icon className="w-5 h-5 text-white" />
       </div>
       <div className="text-3xl font-bold text-white tracking-tight">{stat.value}</div>
-      <div className="text-red-100/70 text-sm mt-1">{stat.label}</div>
+      <div className="text-white/70 text-sm mt-1">{stat.label}</div>
     </motion.div>
   );
 }
@@ -402,53 +394,53 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white overflow-x-hidden font-sans">
 
-      {/* Navbar */}
+      {/* Navbar - white with red accents */}
       <motion.nav
         initial={{ y: -64, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           navScrolled
-            ? "bg-white/95 backdrop-blur-xl border-b border-red-50 shadow-sm"
-            : "bg-transparent border-b border-white/5"
+            ? "bg-white/95 backdrop-blur-xl border-b border-red-100 shadow-sm shadow-red-50"
+            : "bg-white/80 backdrop-blur-md border-b border-gray-100/50"
         }`}
       >
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shadow-lg shadow-red-500/30">
+            <div className="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-lg shadow-red-600/25">
               <Plus className="w-5 h-5 text-white" strokeWidth={3} />
             </div>
-            <span className={`font-bold text-sm tracking-tight transition-colors ${navScrolled ? "text-slate-900" : "text-white"}`}>
-              Medi<span className="text-red-500">Care</span>
+            <span className="font-bold text-sm tracking-tight text-gray-900">
+              Medi<span className="text-red-600">Care</span> <span className="text-gray-400 font-normal text-xs">PMS</span>
             </span>
           </div>
           <div className="hidden md:flex items-center gap-8 text-sm font-medium">
             {[["#services", "Services"], ["#ai", "AI Assistant"], ["#stats", "Why Us"], ["#testimonials", "Testimonials"]].map(([href, label]) => (
-              <a key={href} href={href} className={`transition-colors duration-150 ${navScrolled ? "text-slate-500 hover:text-red-600" : "text-white/60 hover:text-white"}`}>{label}</a>
+              <a key={href} href={href} className="text-gray-500 hover:text-red-600 transition-colors duration-150">{label}</a>
             ))}
           </div>
           <div className="flex items-center gap-2">
             <Link href="/login">
-              <Button variant="ghost" size="sm" className={`font-medium text-sm h-9 ${navScrolled ? "text-slate-600 hover:text-red-600" : "text-white/80 hover:text-white hover:bg-white/10"}`}>
+              <Button variant="ghost" size="sm" className="font-medium text-sm h-9 text-gray-600 hover:text-red-600 hover:bg-red-50">
                 Sign In
               </Button>
             </Link>
             <Link href="/register">
-              <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white font-medium shadow-lg shadow-red-600/25 h-9 px-5 text-sm rounded-xl">
+              <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white font-medium shadow-md shadow-red-600/20 h-9 px-5 text-sm rounded-xl">
                 Get Started
               </Button>
             </Link>
             <button className="md:hidden ml-1" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              {mobileMenuOpen ? <X className={navScrolled ? "text-slate-900" : "text-white"} /> : <Menu className={navScrolled ? "text-slate-900" : "text-white"} />}
+              {mobileMenuOpen ? <X className="text-gray-900" /> : <Menu className="text-gray-900" />}
             </button>
           </div>
         </div>
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="md:hidden bg-white/95 backdrop-blur-xl border-t border-slate-100 overflow-hidden">
-              <div className="p-4 space-y-2">
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="md:hidden bg-white border-t border-gray-100 overflow-hidden">
+              <div className="p-4 space-y-1">
                 {[["#services", "Services"], ["#ai", "AI Assistant"], ["#stats", "Why Us"], ["#testimonials", "Testimonials"]].map(([href, label]) => (
-                  <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2 text-sm text-slate-600 hover:text-red-600 rounded-lg hover:bg-red-50">{label}</a>
+                  <a key={href} href={href} onClick={() => setMobileMenuOpen(false)} className="block px-4 py-2.5 text-sm text-gray-600 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors">{label}</a>
                 ))}
               </div>
             </motion.div>
@@ -456,50 +448,48 @@ export default function LandingPage() {
         </AnimatePresence>
       </motion.nav>
 
-      {/* 3D Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0505] via-[#2a0a0a] to-[#1f0808]" />
-        <div className="absolute inset-0 opacity-[0.04]" style={{ backgroundImage: "radial-gradient(circle, rgba(239,68,68,0.5) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
+      {/* Hero - White background with red accents and 3D */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white">
+        {/* Subtle red gradient blobs on white */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-red-50 rounded-full blur-[120px] opacity-60" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-red-100/50 rounded-full blur-[100px] opacity-40" />
+          <div className="absolute top-1/3 left-1/4 w-[400px] h-[400px] bg-rose-50 rounded-full blur-[100px] opacity-50" />
+        </div>
 
-        <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.12, 0.22, 0.12] }} transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/4 left-1/3 w-[500px] h-[500px] rounded-full bg-red-600/15 blur-[100px] pointer-events-none" />
-        <motion.div animate={{ scale: [1.1, 1, 1.1], opacity: [0.08, 0.18, 0.08] }} transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-rose-500/12 blur-[100px] pointer-events-none" />
-        <motion.div animate={{ scale: [1, 1.15, 1], opacity: [0.06, 0.12, 0.06] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-red-400/8 blur-[120px] pointer-events-none" />
+        {/* Grid pattern */}
+        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "radial-gradient(circle, #dc2626 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
 
         <HeroScene />
 
         <motion.div style={{ opacity: heroOpacity }} className="relative z-10 text-center px-6 max-w-4xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 backdrop-blur-sm text-xs font-semibold text-red-300 mb-8">
-            <HeartPulse className="w-3.5 h-3.5 text-red-400 animate-pulse" />
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 border border-red-100 text-xs font-semibold text-red-600 mb-8">
+            <HeartPulse className="w-3.5 h-3.5 text-red-500 animate-pulse" />
             AI-Powered Healthcare &middot; HIPAA Compliant
           </motion.div>
 
           <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.35 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-[1.08] mb-6 tracking-tight">
+            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-gray-900 leading-[1.05] mb-6 tracking-tight">
             Healthcare
             <br />
-            <span className="bg-gradient-to-r from-red-400 via-rose-300 to-red-500 bg-clip-text text-transparent">
-              Reimagined
-            </span>
+            <span className="text-red-600">Reimagined</span>
           </motion.h1>
 
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.5 }}
-            className="text-base md:text-lg text-slate-400 max-w-xl mx-auto mb-10 leading-relaxed">
+            className="text-base md:text-lg text-gray-500 max-w-xl mx-auto mb-10 leading-relaxed">
             AI-powered patient management with intelligent diagnostics, automated documentation, and smart scheduling — built for modern healthcare teams.
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.65 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link href="/register">
-              <Button size="lg" className="bg-red-600 hover:bg-red-500 text-white font-semibold shadow-xl shadow-red-600/30 h-12 px-8 rounded-xl text-sm gap-2 transition-all hover:scale-[1.02]">
+              <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white font-semibold shadow-xl shadow-red-600/25 h-12 px-8 rounded-xl text-sm gap-2 transition-all hover:scale-[1.02]">
                 Start Free Trial <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
             <a href="#services">
-              <Button variant="outline" size="lg" className="border-white/15 text-white/80 hover:text-white hover:bg-white/10 hover:border-white/25 h-12 px-8 rounded-xl text-sm gap-2 bg-white/[0.04] backdrop-blur-sm">
+              <Button variant="outline" size="lg" className="border-gray-200 text-gray-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 h-12 px-8 rounded-xl text-sm gap-2 bg-white">
                 <Play className="w-4 h-4" /> Explore Features
               </Button>
             </a>
@@ -513,8 +503,8 @@ export default function LandingPage() {
               { icon: Calendar, label: "Smart Scheduling" },
               { icon: Shield, label: "Secure & Private" },
             ].map((item) => (
-              <div key={item.label} className="flex items-center gap-2 text-white/40 text-xs">
-                <item.icon className="w-3.5 h-3.5 text-red-400/60" />
+              <div key={item.label} className="flex items-center gap-2 text-gray-400 text-xs">
+                <item.icon className="w-3.5 h-3.5 text-red-400" />
                 <span>{item.label}</span>
               </div>
             ))}
@@ -523,15 +513,15 @@ export default function LandingPage() {
 
         <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10">
-          <div className="w-6 h-10 rounded-full border-2 border-red-400/30 flex items-start justify-center p-1.5">
+          <div className="w-6 h-10 rounded-full border-2 border-red-300 flex items-start justify-center p-1.5">
             <motion.div animate={{ y: [0, 12, 0] }} transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              className="w-1.5 h-1.5 rounded-full bg-red-400/60" />
+              className="w-1.5 h-1.5 rounded-full bg-red-400" />
           </div>
         </motion.div>
       </section>
 
-      {/* Services */}
-      <section id="services" className="py-24 bg-gradient-to-b from-slate-50 to-white">
+      {/* Services - clean white cards with red accents */}
+      <section id="services" className="py-24 bg-gray-50/50">
         <div className="max-w-6xl mx-auto px-6">
           <SectionHeading badge="Core Features" title="Everything Your Clinic Needs" subtitle="A comprehensive suite of tools designed to streamline every aspect of healthcare management." />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -540,18 +530,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* AI Section */}
-      <section id="ai" className="py-24 bg-gradient-to-br from-[#1a0505] via-[#280808] to-[#1f0808] relative overflow-hidden">
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: "radial-gradient(circle, rgba(239,68,68,0.5) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
+      {/* AI Section - white background with red cards */}
+      <section id="ai" className="py-24 bg-white relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-20" />
         <div className="max-w-6xl mx-auto px-6 relative z-10">
-          <SectionHeading badge="AI-Powered" title="Intelligence Built In" subtitle="GPT-5 powered clinical AI that assists with diagnosis, documentation, and scheduling." light />
+          <SectionHeading badge="AI-Powered" title="Intelligence Built In" subtitle="GPT-5 powered clinical AI that assists with diagnosis, documentation, and scheduling." />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {AI_FEATURES.map((feat, idx) => <AIFeatureCard key={feat.title} feat={feat} index={idx} />)}
           </div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5, delay: 0.5 }}
             className="text-center mt-12">
             <Link href="/register">
-              <Button size="lg" className="bg-red-600 hover:bg-red-500 text-white font-semibold shadow-xl shadow-red-600/20 h-11 px-8 rounded-xl text-sm gap-2">
+              <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white font-semibold shadow-lg shadow-red-600/20 h-11 px-8 rounded-xl text-sm gap-2">
                 Try AI Assistant <Sparkles className="w-4 h-4" />
               </Button>
             </Link>
@@ -559,9 +549,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section id="stats" className="py-20 bg-gradient-to-r from-red-600 via-red-700 to-rose-700 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)", backgroundSize: "48px 48px" }} />
+      {/* Stats - red gradient band */}
+      <section id="stats" className="py-20 bg-red-600 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-red-700 via-red-600 to-red-700" />
+        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
         <div className="max-w-5xl mx-auto px-6 relative z-10">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {STATS.map((stat, i) => <StatCard key={stat.label} stat={stat} index={i} />)}
@@ -569,7 +560,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* Testimonials - white with red accents */}
       <section id="testimonials" className="py-24 bg-white">
         <div className="max-w-6xl mx-auto px-6">
           <SectionHeading badge="Testimonials" title="Trusted by Healthcare Professionals" subtitle="Hear from doctors and administrators who use MediCare PMS every day." />
@@ -579,18 +570,18 @@ export default function LandingPage() {
                 {TESTIMONIALS.map((t, idx) =>
                   idx === activeTestimonial ? (
                     <motion.div key={idx} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.4 }} className="absolute inset-0">
-                      <div className="bg-red-50/40 rounded-3xl p-8 md:p-10 border border-red-100/60 shadow-sm">
+                      <div className="bg-red-50/50 rounded-3xl p-8 md:p-10 border border-red-100 shadow-sm">
                         <div className="flex items-center gap-1 mb-5">
-                          {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-red-400 text-red-400" />)}
+                          {[1,2,3,4,5].map(s => <Star key={s} className="w-4 h-4 fill-red-500 text-red-500" />)}
                         </div>
-                        <p className="text-slate-600 text-base md:text-lg leading-relaxed mb-6 italic">"{t.text}"</p>
+                        <p className="text-gray-600 text-base md:text-lg leading-relaxed mb-6 italic">"{t.text}"</p>
                         <div className="flex items-center gap-3">
-                          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center text-white font-semibold text-sm shadow-md">
+                          <div className="w-11 h-11 rounded-full bg-red-600 flex items-center justify-center text-white font-semibold text-sm shadow-md shadow-red-600/20">
                             {t.initials}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-900">{t.name}</p>
-                            <p className="text-xs text-slate-500">{t.role}</p>
+                            <p className="text-sm font-semibold text-gray-900">{t.name}</p>
+                            <p className="text-xs text-gray-500">{t.role}</p>
                           </div>
                         </div>
                       </div>
@@ -602,38 +593,39 @@ export default function LandingPage() {
             <div className="flex items-center justify-center gap-2 mt-8">
               {TESTIMONIALS.map((_, idx) => (
                 <button key={idx} onClick={() => setActiveTestimonial(idx)}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${idx === activeTestimonial ? "bg-red-500 w-8" : "bg-red-200 w-2.5 hover:bg-red-300"}`} />
+                  className={`h-2.5 rounded-full transition-all duration-300 ${idx === activeTestimonial ? "bg-red-600 w-8" : "bg-red-200 w-2.5 hover:bg-red-300"}`} />
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-24 bg-gradient-to-br from-[#1a0505] via-[#280808] to-[#1f0808] relative overflow-hidden">
-        <motion.div animate={{ scale: [1, 1.3, 1], opacity: [0.08, 0.16, 0.08] }} transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-red-600/10 blur-[120px] pointer-events-none" />
+      {/* CTA - clean white with red buttons */}
+      <section className="py-24 bg-gray-50 relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-red-50 rounded-full blur-[120px] opacity-50" />
+        </div>
         <div className="max-w-3xl mx-auto px-6 text-center relative z-10">
           <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-semibold text-red-300 mb-6">
-              <HeartPulse className="w-3 h-3" />Get Started Today
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-50 border border-red-100 text-xs font-semibold text-red-600 mb-6">
+              <HeartPulse className="w-3 h-3" /> Get Started Today
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-5 tracking-tight leading-tight">
+            <h2 className="text-3xl md:text-5xl font-bold text-gray-900 mb-5 tracking-tight leading-tight">
               Ready to Transform
               <br />
-              <span className="bg-gradient-to-r from-red-400 to-rose-300 bg-clip-text text-transparent">Your Practice?</span>
+              <span className="text-red-600">Your Practice?</span>
             </h2>
-            <p className="text-slate-400 text-base md:text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+            <p className="text-gray-500 text-base md:text-lg mb-10 max-w-xl mx-auto leading-relaxed">
               Join healthcare teams already using MediCare to deliver better patient outcomes with AI-powered workflows.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/register">
-                <Button size="lg" className="bg-red-600 hover:bg-red-500 text-white font-semibold shadow-xl shadow-red-600/25 h-13 px-10 rounded-xl text-base gap-2 transition-all hover:scale-[1.02]">
+                <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white font-semibold shadow-xl shadow-red-600/20 h-13 px-10 rounded-xl text-base gap-2 transition-all hover:scale-[1.02]">
                   Create Free Account <ChevronRight className="w-5 h-5" />
                 </Button>
               </Link>
               <Link href="/login">
-                <Button variant="outline" size="lg" className="border-white/15 text-white/80 hover:text-white hover:bg-white/10 h-13 px-8 rounded-xl text-base bg-white/[0.04]">
+                <Button variant="outline" size="lg" className="border-gray-200 text-gray-600 hover:text-red-600 hover:border-red-200 hover:bg-red-50 h-13 px-8 rounded-xl text-base bg-white">
                   Sign In
                 </Button>
               </Link>
@@ -642,23 +634,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#0f0303] border-t border-red-900/20 py-10">
+      {/* Footer - white with red accents */}
+      <footer className="bg-white border-t border-red-100 py-10">
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center">
                 <Plus className="w-4 h-4 text-white" strokeWidth={3} />
               </div>
-              <span className="text-white/80 font-semibold text-sm">Medi<span className="text-red-400">Care</span></span>
+              <span className="text-gray-900 font-semibold text-sm">Medi<span className="text-red-600">Care</span></span>
             </div>
-            <p className="text-red-900/60 text-xs">
+            <p className="text-gray-400 text-xs">
               &copy; {new Date().getFullYear()} MediCare PMS. Built with AI-powered intelligence.
             </p>
-            <div className="flex items-center gap-6 text-xs text-red-900/50">
-              <span className="hover:text-red-400 cursor-pointer transition-colors">Privacy Policy</span>
-              <span className="hover:text-red-400 cursor-pointer transition-colors">Terms of Service</span>
-              <span className="hover:text-red-400 cursor-pointer transition-colors">HIPAA Compliance</span>
+            <div className="flex items-center gap-6 text-xs text-gray-400">
+              <span className="hover:text-red-600 cursor-pointer transition-colors">Privacy Policy</span>
+              <span className="hover:text-red-600 cursor-pointer transition-colors">Terms of Service</span>
+              <span className="hover:text-red-600 cursor-pointer transition-colors">HIPAA Compliance</span>
             </div>
           </div>
         </div>
